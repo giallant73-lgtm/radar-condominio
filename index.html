@@ -2,886 +2,1382 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0c1b3a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RADAR-CONDOMINIO">
-<link rel="icon" type="image/png" href="">
-<link rel="apple-touch-icon" href="">
 <title>RADAR-CONDOMINIO | Controllo Verbali, Bilanci e Regolamenti · V1.0</title>
-<script src="https://cloudflare.com"></script>
-<script src="https://cloudflare.com"></script>
 <style>
-  :root {
-    --bg: #eef2f7; --card: #ffffff; --primary: #0c1b3a; --accent: #1d4ed8;
-    --danger: #dc2626; --warning: #d97706; --safe: #16a34a; --text: #1e293b; --muted: #64748b;
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh;
+    background: linear-gradient(145deg, #f0fdf9 0%, #e6f7f1 50%, #fffbeb 100%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex; align-items: flex-start; justify-content: center; padding: 16px;
+    color: #1e2438;
   }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 10px 10px 30px; }
-  .app-shell { max-width: 600px; margin: 0 auto; }
-
-  #pinGate { position: fixed; inset: 0; background: #09132b; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .pin-box { background: #fff; border-radius: 24px; padding: 30px 22px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 22px 50px rgba(0,0,0,0.45); }
-  .pin-box h2 { margin: 8px 0 4px; font-size: 20px; font-weight: 900; color: #0c1b3a; letter-spacing: .04em; }
-  .pin-box p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
-  .pin-input { width: 100%; font-size: 26px; letter-spacing: 0.35em; text-align: center; padding: 12px; border: 2px solid #cbd5e1; border-radius: 14px; font-weight: 800; outline: none; }
-  .pin-input:focus { border-color: #1d4ed8; }
-  .pin-btn { width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0c1b3a, #1d4ed8); color: #fff; font-weight: 850; font-size: 14px; cursor: pointer; }
-  .pin-err { color: var(--danger); font-size: 12px; font-weight: 700; margin-top: 8px; min-height: 16px; }
-
-  .topbar {
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 9px 11px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 10px; box-shadow: 0 4px 14px rgba(15,23,42,.04);
+  .container {
+    width: 100%; max-width: 460px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #fff;
+    border-radius: 28px;
+    padding: 24px 20px;
+    box-shadow: 0 20px 50px rgba(30, 36, 56, 0.08);
+    position: relative;
   }
-  .top-pill {
-    font-size: 9.5px; font-weight: 850; color: #0c1b3a; letter-spacing: .03em;
-    line-height: 1.25; flex: 1; min-width: 0;
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+  .badge-version { font-size: 11px; font-weight: 800; background: #d1fae5; color: #065f46; padding: 5px 11px; border-radius: 20px; }
+
+  .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    white-space: nowrap;
+    background: #f3f4f6; border: none; border-radius: 20px;
+    height: 34px; padding: 0 12px; cursor: pointer; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 4px; color: #1e2438;
   }
-  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .btn-top {
-    border: 1px solid #cbd5e1; background: #f8fafc; color: #0c1b3a;
-    border-radius: 11px; padding: 7px 10px; font-size: 11.5px; font-weight: 800;
-    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+  .home-view { text-align: center; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #111827; }
+  .subtitle { margin: 0 0 18px; font-size: 13.5px; line-height: 1.45; color: #4b5563; }
+
+  /* BOX REGOLAMENTO CONDOMINIALE PERMANENTE */
+  .reg-box {
+    background: linear-gradient(145deg, #f0f7ff, #ffffff);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 18px;
+    text-align: left;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.06);
   }
-  .btn-top:hover { background: #eff6ff; border-color: #93c5fd; }
-
-  .api-drawer {
-    display: none; background: #fff; border: 1.5px solid #bfdbfe; border-radius: 18px;
-    padding: 13px 14px; margin-bottom: 10px; box-shadow: 0 8px 20px rgba(29,78,216,.08);
+  .reg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+  .reg-head span { font-size: 11px; font-weight: 900; letter-spacing: .08em; color: #1e3a8a; }
+  .reg-head small { font-size: 10.5px; font-weight: 800; color: #2563eb; background: #dbeafe; padding: 3px 8px; border-radius: 999px; }
+  .reg-toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; border: 1px solid #dbeafe; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 10px; font-size: 12.5px; font-weight: 800; color: #1e293b;
   }
-  .api-drawer label { display: block; font-size: 11.5px; font-weight: 800; color: #0c1b3a; margin-bottom: 8px; }
-  .api-row { display: flex; gap: 7px; }
-  .api-row input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; font-size: 13px; }
-  .api-row button { background: #0c1b3a; color: #fff; border: none; border-radius: 11px; padding: 0 14px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-
-  .radar-hero {
-    position: relative; overflow: hidden; border-radius: 24px; padding: 20px 18px 16px; margin-bottom: 12px; color: #fff;
-    background: radial-gradient(circle at 88% 12%, rgba(56,189,248,.24), transparent 44%), linear-gradient(150deg, #09152e 0%, #102552 58%, #163675 100%);
-    box-shadow: 0 16px 34px rgba(9, 21, 46, .22);
+  .reg-toggle-row input { width: 17px; height: 17px; accent-color: #2563eb; cursor: pointer; }
+  .reg-file-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 7px 10px; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #1e293b;
   }
-  .hero-topline { display: flex; align-items: center; gap: 8px; color: #f7d98c; font-size: 9.5px; font-weight: 850; letter-spacing: .14em; }
-  .hero-pulse { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,.22); flex-shrink: 0; }
-  .hero-brand { display: flex; align-items: center; gap: 10px; margin-top: 11px; font-size: 16px; font-weight: 900; letter-spacing: .04em; }
-  .hero-shield { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); font-size: 18px; }
-  .hero-brand-light { color: #7dd3fc; }
-  .radar-hero h1 { margin: 12px 0 9px; font-size: 26px; line-height: 1.08; font-weight: 900; letter-spacing: -.02em; }
-  .radar-hero h1 span { color: #7dd3fc; }
-  .hero-copy { margin: 0 0 13px; color: #d8e3fa; font-size: 12.5px; line-height: 1.5; text-align: justify; }
-  .hero-promise { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #f4f7ff; font-size: 11px; font-weight: 750; }
-  .hero-bottomline { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.16); color: #aebfe5; font-size: 9.5px; font-weight: 850; letter-spacing: .13em; }
-  .card-box {
-    background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 12px;
-    border: 1px solid #e2e8f0; box-shadow: 0 6px 20px rgba(15, 23, 42, .04);
+  .reg-upload-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; padding: 11px; border-radius: 12px;
+    border: 1.5px dashed #3b82f6; background: #fff; color: #1d4ed8;
+    font-size: 12.5px; font-weight: 800; cursor: pointer; margin-top: 4px;
   }
-  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; gap: 8px; }
-  .sec-head span { font-size: 10.5px; font-weight: 900; letter-spacing: .12em; color: #0c1b3a; }
-  .sec-head small { font-size: 11px; font-weight: 700; color: #52617a; }
-
-  .example-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .example-card { display: flex; align-items: center; gap: 9px; padding: 10px 9px; border: 1px solid #e6ebf5; border-radius: 15px; background: linear-gradient(180deg, #fff 0%, #f8faff 100%); }
-  .example-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; display: grid; place-items: center; background: #edf2ff; font-size: 16px; }
-  .example-card strong { display: block; color: #1b2942; font-size: 11.5px; font-weight: 850; }
-  .example-card small { display: block; margin-top: 2px; color: #52617a; font-size: 10px; font-weight: 650; line-height: 1.3; }
-  .examples-foot { margin: 10px 0 0; color: #52617a; font-size: 11.5px; font-weight: 650; }
-
-  .reg-card { background: linear-gradient(180deg, #f4f8ff 0%, #ffffff 100%); border: 1.5px solid #c7d7fe; }
-  .reg-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #dbeafe; border-radius: 13px; padding: 9px 11px; margin-bottom: 9px; font-size: 12px; font-weight: 800; color: #0c1b3a; }
-  .reg-bar input { width: 17px; height: 17px; accent-color: #1d4ed8; }
-  .reg-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 11px; padding: 7px 10px; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; }
-  .reg-del { border: none; background: #fee2e2; color: #dc2626; border-radius: 8px; padding: 4px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
-  .btn-reg-up { display: block; text-align: center; padding: 10px; border-radius: 13px; border: 1.5px dashed #2563eb; background: #fff; color: #1d4ed8; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .reg-notes { width: 100%; margin-top: 8px; border-radius: 12px; border: 1px solid #cbd5e1; padding: 9px 11px; font-size: 12px; min-height: 52px; resize: vertical; }
-
-  .step-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 12px; }
-  .step-num { background: #0c1b3a; color: #fff; font-size: 12px; font-weight: 900; padding: 6px 9px; border-radius: 10px; letter-spacing: .05em; }
-  .step-head strong { display: block; font-size: 13.5px; font-weight: 900; color: #0c1b3a; }
-  .step-head small { display: block; font-size: 11.5px; color: #52617a; margin-top: 2px; }
-
-  .queue-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: #0c1b3a; }
-  .btn-clear-q { border: 1px solid #fecaca; background: #fef2f2; color: #dc2626; border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .thumbs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-height: 54px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 9px; margin-bottom: 11px; }
-  .queue-empty { grid-column: 1 / -1; text-align: center; font-size: 11.5px; color: #64748b; padding: 10px 4px; }
-  .thumb-card { position: relative; border-radius: 11px; overflow: hidden; border: 1px solid #cbd5e1; background: #fff; aspect-ratio: 3/4; }
-  .thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .thumb-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(12,27,58,.85); color: #fff; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
-  .thumb-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: none; border-radius: 50%; background: #dc2626; color: #fff; font-weight: 900; font-size: 13px; cursor: pointer; line-height: 1; }
-
-  .btn-analyze { width: 100%; background: linear-gradient(135deg, #0c1b3a 0%, #1d4ed8 100%); color: #fff; border: none; padding: 15px; border-radius: 15px; font-size: 14.5px; font-weight: 900; cursor: pointer; box-shadow: 0 10px 24px rgba(29,78,216,0.26); margin-bottom: 12px; }
-  .btn-analyze:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
-
-  .cam-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; }
-  .cam-title { font-size: 11.5px; font-weight: 900; color: #0c1b3a; letter-spacing: .04em; margin-bottom: 4px; }
-  .cam-desc { font-size: 11.5px; color: #52617a; line-height: 1.4; margin: 0 0 10px; }
-  .cam-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn-cam { background: #0c1b3a; color: #fff; border-radius: 12px; padding: 12px 8px; font-size: 12px; font-weight: 850; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
-  .btn-cam-big { width: 100%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border: none; padding: 15px; border-radius: 15px; font-size: 14.5px; font-weight: 850; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(37,99,235,0.25); margin-bottom: 9px; }
-  .queue-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; min-height: 40px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 13px; padding: 9px; align-items: center; }
-  .queue-empty { font-size: 11.5px; color: #64748b; width: 100%; text-align: center; }
-  .q-chip { background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-  .q-chip button { border: none; background: #fee2e2; color: #dc2626; border-radius: 6px; font-weight: 900; cursor: pointer; padding: 2px 6px; }
-
-  .btn-gal { background: #fff; color: #0c1b3a; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 8px; font-size: 12px; font-weight: 850; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
-  .status-line { margin-top: 9px; font-size: 11.5px; font-weight: 700; color: #1d4ed8; text-align: center; }
-  .err-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 11px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 10px; }
-
-  #loadingView, #archiveView, #dashView { display: none; }
-  #loadingView { background: #fff; border-radius: 24px; padding: 48px 20px; text-align: center; border: 1px solid #e2e8f0; }
-  .spinner { width: 44px; height: 44px; border: 4px solid #e2e8f0; border-top-color: #1d4ed8; border-radius: 50%; margin: 0 auto 14px; animation: spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .arch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 8px; background: #f8fafc; }
-  .arch-info { flex: 1; cursor: pointer; }
-  .arch-info strong { display: block; font-size: 13px; color: #0c1b3a; }
-  .arch-info small { font-size: 11px; color: #64748b; }
-  .pill { padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; white-space: nowrap; }
-  .p-red { background: #fee2e2; color: #b91c1c; } .p-amb { background: #fef3c7; color: #b45309; } .p-grn { background: #dcfce7; color: #15803d; }
-
-  .dash-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .dash-bar h2 { margin: 0; font-size: 16px; font-weight: 900; color: #0c1b3a; }
-  .dash-btns { display: flex; gap: 6px; }
-
-  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-  .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 11px 8px; text-align: center; box-shadow: 0 4px 12px rgba(15,23,42,.04); }
-  .kpi-num { font-size: 22px; font-weight: 900; color: #0c1b3a; line-height: 1.1; }
-  .kpi-num.k-red { color: #dc2626; } .kpi-num.k-blue { color: #1d4ed8; } .kpi-num.k-amb { color: #d97706; }
-  .kpi-lbl { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 3px; }
-
-  .jump-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
-  .jump-bar::-webkit-scrollbar { display: none; }
-  .jump-pill { background: #fff; border: 1px solid #cbd5e1; color: #0c1b3a; text-decoration: none; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
-
-  .sec-card { background: #fff; border-radius: 20px; padding: 15px; margin-bottom: 11px; border: 1px solid #e2e8f0; border-left: 5px solid #1d4ed8; box-shadow: 0 5px 15px rgba(15,23,42,.04); }
-  .c-green { border-left-color: #16a34a; } .c-red { border-left-color: #dc2626; } .c-amber { border-left-color: #d97706; } .c-dark { border-left-color: #0c1b3a; }
-  .sec-card h3 { margin: 0 0 9px; font-size: 13.5px; font-weight: 900; color: #0c1b3a; }
-  .summary-txt { margin: 0; font-size: 13px; line-height: 1.55; color: #1e293b; text-align: justify; }
-  .item-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: #1e293b; }
-  .item-list li { margin-bottom: 7px; line-height: 1.45; text-align: justify; }
-
-  .page-redact-card { border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
-  .page-redact-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11.5px; font-weight: 800; }
-  .btn-toggle-blur { border: none; background: #0c1b3a; color: #fff; border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .btn-toggle-blur.off { background: #64748b; }
-  .img-redact-wrap { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; }
-  .img-redact-wrap img { width: 100%; display: block; transition: filter .25s ease; }
-  .img-redact-wrap.is-blurred img { filter: blur(12px) brightness(0.85); }
-  .img-redact-wrap.is-blurred::after {
-    content: "🔒 DATI SENSIBILI OSCURATI"; position: absolute; inset: 0;
-    background: rgba(12,27,58,.45); color: #fff; display: grid; place-items: center;
-    font-size: 12px; font-weight: 900; letter-spacing: .06em;
+  .reg-upload-btn:hover { background: #eff6ff; }
+  .reg-notes {
+    width: 100%; margin-top: 9px; border-radius: 12px; border: 1px solid #cbd5e1;
+    padding: 10px 12px; font-size: 12px; font-family: inherit; min-height: 58px; resize: vertical;
   }
 
-  .btn-full { width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 12.5px; font-weight: 850; cursor: pointer; margin-top: 6px; }
-  .btn-blue { background: #1d4ed8; color: #fff; } .btn-green { background: #16a34a; color: #fff; } .btn-amber { background: #d97706; color: #fff; } .btn-navy { background: #0c1b3a; color: #fff; }
-  .chat-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; margin-bottom: 9px; }
-  .c-msg { padding: 9px 12px; border-radius: 13px; font-size: 12px; max-width: 88%; line-height: 1.45; }
-  .c-u { align-self: flex-end; background: #0c1b3a; color: #fff; }
-  .c-a { align-self: flex-start; background: #f1f5f9; color: #0f172a; text-align: justify; }
-  .chat-bar { display: flex; gap: 7px; }
-  .chat-bar input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; font-size: 12.5px; }
-  .chat-bar button { padding: 0 15px; border: none; border-radius: 11px; background: #0c1b3a; color: #fff; font-weight: 850; font-size: 12px; cursor: pointer; }
-
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(9,19,43,0.65); z-index: 9000; align-items: center; justify-content: center; padding: 16px; }
-  .modal-card { background: #fff; border-radius: 22px; padding: 18px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
-  .arch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 13px; margin-top: 8px; background: #f8fafc; cursor: pointer; }
-  .arch-row strong { display: block; font-size: 12.5px; color: #0c1b3a; }
-  .arch-row small { font-size: 10.5px; color: #64748b; }
-  .pill { padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 900; white-space: nowrap; }
-  .p-red { background: #fee2e2; color: #b91c1c; } .p-amb { background: #fef3c7; color: #b45309; } .p-grn { background: #dcfce7; color: #15803d; }
-
-  .radar-disclaimer { text-align: center; font-size: 10px; font-weight: 700; color: #64748b; margin: 12px 0 4px; line-height: 1.4; }
-  @media (max-width: 430px) { .example-grid, .kpi-grid, .btn-row-2 { grid-template-columns: 1fr; } }
-  @media print {
-    #pinGate, .topbar, .btn-row-2, .chat-bar, .btn-full, .btn-blur { display: none !important; }
-    body { background: #fff; padding: 0; }
-    .app-shell { box-shadow: none; border: none; max-width: 100%; }
-    .sec-card, .doc-card { box-shadow: none; break-inside: avoid; }
+  /* BOX CODA PAGINE + ANALIZZA */
+  .queue-box {
+    background: #ecfdf5; border: 2px solid #10b981; border-radius: 18px;
+    padding: 14px; margin-bottom: 16px; text-align: left;
   }
-</style>
-</head>
-<body>
+  .queue-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .queue-title { font-size: 13.5px; font-weight: 800; color: #065f46; }
+  .clear-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .thumbs-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; min-height: 24px; }
+  .thumb-item {
+    position: relative; width: 68px; height: 86px; border-radius: 8px;
+    overflow: hidden; border: 2px solid #10b981; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+  }
+  .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; background: #f8fafc; }
+  .thumb-badge {
+    position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7);
+    color: #fff; font-size: 9px; text-align: center; padding: 2px 0;
+  }
+  .thumb-del {
+    position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;
+    background: #ef4444; color: #fff; border: none; border-radius: 50%;
+    font-size: 11px; line-height: 20px; text-align: center; padding: 0; cursor: pointer;
+  }
 
-<div id="pinGate">
-  <div class="pin-box">
-    <div style="font-size:34px">🏢</div>
-    <h2>RADAR-CONDOMINIO</h2>
-    <p>Inserisci il PIN di accesso riservato</p>
-    <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="pinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockApp()">
-    <button class="pin-btn" onclick="unlockApp()">SBLOCCA RADAR</button>
-    <div class="pin-err" id="pinErr"></div>
+  /* RIQUADRI INPUT NATIVI SEQUENZIALI */
+  .picker-card {
+    border-radius: 16px; padding: 14px; margin-bottom: 12px; text-align: left;
+  }
+  .picker-cam { background: #fff1f2; border: 1.5px solid #fda4af; }
+  .picker-doc { background: #eef2ff; border: 1.5px solid #c7d2fe; }
+  .picker-label { display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 8px; }
+  .picker-cam .picker-label { color: #be123c; }
+  .picker-doc .picker-label { color: #3730a3; }
+
+  .btn {
+    width: 100%; padding: 15px; border-radius: 14px; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; border: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-analyze {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #fff; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+  }
+  .btn-secondary { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+  .btn-dark { background: #1e2438; color: #fff; }
+  .btn-green { background: #10b981; color: #fff; }
+  .btn-small { padding: 10px 12px; font-size: 12.5px; border-radius: 10px; margin-top: 8px; }
+
+  .status-bar {
+    margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+    background: #f1f5f9; font-size: 12px; color: #475569; text-align: center; font-weight: 600;
+  }
+  .error-msg {
+    display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+    padding: 10px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-top: 10px; text-align: left;
+  }
+
+  .api-box {
+    display: none; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 16px; padding: 14px; margin-bottom: 16px; text-align: left;
+  }
+  .api-box label { font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 6px; }
+  .api-box input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; margin-bottom: 8px; }
+
+  .loader-view { display: none; text-align: center; padding: 40px 10px; }
+  .spinner {
+    width: 48px; height: 48px; border: 4px solid #e0e7ff;
+    border-top: 4px solid #6366f1; border-radius: 50%;
+    animation: spin 0.9s linear infinite; margin: 0 auto 16px;
+  }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+
+  /* ARCHIVIO */
+  .archive-view { display: none; text-align: left; }
+  .archive-item {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+
+  /* DASHBOARD */
+  .dash-view { display: none; text-align: left; }
+  .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
+  .section-card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid #f1f5f9; box-shadow: 0 3px 10px rgba(0,0,0,0.03); }
+  .section-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
+  .card-green { border-left: 4px solid #10b981; }
+  .card-red { border-left: 4px solid #ef4444; background: #fffafa; }
+  .card-blue { border-left: 4px solid #6366f1; }
+  .card-yellow { border-left: 4px solid #f59e0b; background: #fffdf7; }
+  .card-dark { border-left: 4px solid #1e2438; }
+
+  .item-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #374151; }
+  .item-list li { margin-bottom: 6px; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-right: 4px; text-transform: uppercase; }
+  .tag-alta { background: #fee2e2; color: #b91c1c; }
+  .tag-media { background: #fef3c7; color: #b45309; }
+  .tag-ok { background: #d1fae5; color: #065f46; }
+
+  .pec-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px; font-size: 12px; line-height: 1.45; color: #1e293b;
+    white-space: pre-wrap; max-height: 160px; overflow-y: auto;
+  }
+  .chat-log {
+    max-height: 180px; overflow-y: auto; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .chat-msg { padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.4; }
+  .chat-user { background: #eef2ff; color: #1e1b4b; align-self: flex-end; max-width: 88%; }
+  .chat-ai { background: #f1f5f9; color: #0f172a; align-self: flex-start; max-width: 92%; }
+  .chat-row { display: flex; gap: 6px; }
+  .chat-row input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; }
+  .chat-row button { padding: 0 14px; border-radius: 10px; border: none; background: #4f46e5; color: #fff; font-weight: 700; cursor: pointer; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.chip { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; border-radius: 12px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+canvas { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 8px; display: block; }
+/* UI refresh: acquisizione foto e dashboard */
+.container { transition: max-width .2s ease, padding .2s ease; }
+.gallery-picker { background: linear-gradient(135deg,#f3f5ff 0%,#f8faff 100%); border: 1.5px solid #c7d2fe; padding: 18px; }
+.gallery-picker .picker-label { color: #312e81; font-size: 15px; }
+.picker-help { margin: 0 0 13px; color: #475569; font-size: 12.5px; line-height: 1.55; }
+.gallery-select, .camera-select { display: flex; text-decoration: none; }
+.camera-select { background: linear-gradient(135deg,#fb7185,#e11d48); color: #fff; border: 0; margin-bottom: 9px; }
+#docInput, #cameraInput, #regInput { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.picker-note { margin-top: 9px; color: #64748b; font-size: 10.5px; line-height: 1.4; }
+.queue-box { box-shadow: 0 8px 22px rgba(16,185,129,.08); }
+/* Dashboard restyling */
+.container.dashboard-mode {
+width: min(100%, 1180px); max-width: 1180px; padding: 30px;
+border: 1px solid rgba(255,255,255,.9); border-radius: 30px;
+background: rgba(255,255,255,.97);
+box-shadow: 0 28px 80px rgba(30,41,59,.12);
+}
+.dashboard-mode .top-bar { margin-bottom: 22px; }
+.dashboard-mode .badge-version {
+background: #eef2ff; color: #3730a3; border: 1px solid #dfe4ff;
+letter-spacing: .04em; padding: 7px 12px;
+}
+.dashboard-mode .dash-view { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); align-items: stretch; gap: 18px; }
+.dashboard-mode .dash-header {
+grid-column: 1 / -1;
+position: relative; overflow: hidden; min-height: 112px;
+display: flex; align-items: center; justify-content: space-between;
+padding: 24px 26px; margin: 0 0 2px; border: 0; border-radius: 22px;
+color: #fff; background: linear-gradient(118deg,#0b1d3a 0%,#153566 58%,#1e4b8a 100%);
+box-shadow: 0 14px 30px rgba(31,47,91,.18);
+}
+.dashboard-mode .dash-header::before {
+content: "ANALISI DOCUMENTALE · RADAR-CONDOMINIO"; display: block;
+position: absolute; left: 27px; top: 17px; color: #7dd3fc;
+font-size: 9px; font-weight: 800; letter-spacing: .16em;
+}
+.dashboard-mode .dash-header h2 {
+margin: 14px 0 0 !important; color: #fff; font-size: 27px !important;
+font-weight: 850; letter-spacing: -.7px;
+}
+.dashboard-mode .dash-header .icon-btn {
+color: #172554; background: rgba(255,255,255,.96); border: 1px solid rgba(255,255,255,.7);
+min-height: 38px; border-radius: 12px; padding: 0 14px;
+}
+.dashboard-mode .section-card {
+position: relative; min-width: 0; margin: 0; padding: 23px 24px;
+border: 1px solid #e7ebf3; border-radius: 21px;
+background-color: #fff; box-shadow: 0 7px 24px rgba(26,39,68,.055);
+scroll-margin-top: 92px;
+}
+.dashboard-mode .section-card h3 {
+display: flex; align-items: center; gap: 9px;
+margin: 0 0 15px; color: #18243d; font-size: 15px;
+line-height: 1.35; font-weight: 850; letter-spacing: -.15px;
+}
+.dashboard-mode .section-card p,
+.dashboard-mode .item-list { color: #39465e; font-size: 13.5px; line-height: 1.72; }
+.dashboard-mode .section-card.card-green {
+padding: 25px 28px; border: 1px solid #ccefe2;
+background: linear-gradient(120deg,#effcf6 0%,#fff 72%);
+}
+.dashboard-mode .section-card.card-green h3 { color: #087b58; }
+.dashboard-mode #resSintesi { font-size: 15px !important; line-height: 1.75 !important; color: #1d3b34; }
+.dashboard-mode .section-card.card-red { border-left: 4px solid #ef6262; background: linear-gradient(145deg,#fff8f7,#fff 70%); }
+.dashboard-mode .section-card.card-blue { border-left: 4px solid #6978e8; background: linear-gradient(145deg,#f7f8ff,#fff 72%); }
+.dashboard-mode .section-card.card-yellow { border-left: 4px solid #e8ad35; background: linear-gradient(145deg,#fffbef,#fff 72%); }
+.dashboard-mode .section-card.card-dark { border: 1px solid #dce3f0; background: linear-gradient(145deg,#f4f7fc,#fff 75%); }
+.dashboard-mode .item-list { padding-left: 20px; }
+.dashboard-mode .item-list li { margin: 0 0 11px; padding-left: 3px; }
+.dashboard-mode .tag { padding: 4px 8px; border-radius: 7px; letter-spacing: .04em; }
+.dashboard-mode .tag-alta { background: #ffe4e4; color: #a51f2b; }
+.dashboard-mode .tag-media { background: #fff0c7; color: #8a5700; }
+.dashboard-mode .tag-ok { background: #d8f6e8; color: #086344; }
+.dashboard-mode .pec-box { max-height: 340px; padding: 18px; border-color: #dfe5f0; border-radius: 14px; background: #fff; font-size: 13.5px; line-height: 1.7; }
+.dashboard-mode #resPecOggetto { color: #303e78 !important; font-size: 13px !important; }
+.dashboard-mode .chat-log { min-height: 100px; max-height: 300px; padding: 12px; border: 1px solid #e5eaf3; border-radius: 14px; background: #fff; }
+.dashboard-mode .chat-msg { padding: 10px 13px; border-radius: 13px; font-size: 13px; line-height: 1.55; }
+.dashboard-mode .chat-row { gap: 9px; }
+.dashboard-mode .chat-row input { min-height: 44px; border-radius: 12px; border-color: #d7deeb; }
+.dashboard-mode .chat-row button { min-width: 82px; border-radius: 12px; background: #3949ab; }
+.dashboard-mode .chip { padding: 7px 11px; border-radius: 20px; background: #eef1ff; }
+.dashboard-mode .btn-small { min-height: 38px; border-radius: 11px; width: auto; min-width: 180px; }
+.dashboard-mode #gdprGallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 12px; }
+.dashboard-mode canvas { margin-top: 4px; border-radius: 12px; border-color: #dce3ee; max-width: 100%; background: #fff; }
+.dashboard-mode #icsButtons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* Verifica giuridica */
+.dashboard-mode .legal-research-card{
+grid-column: 1 / -1 !important;
+width: 100%; min-width: 0; max-width: 100%;
+box-sizing: border-box; overflow-wrap: anywhere;
+}
+.legal-research-card{margin-top:0;border:1px solid #c7d2fe;border-radius:16px;padding:18px;background:linear-gradient(145deg,#f7f8ff,#fff)}
+.legal-research-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.legal-research-kicker{font-size:10px;font-weight:900;letter-spacing:.08em;color:#4338ca}
+.legal-research-title{font-size:16px;font-weight:900;color:#20264a;margin:3px 0 7px}
+.legal-research-copy{font-size:12.5px;line-height:1.5;color:#4b5563;margin:0 0 10px}
+.legal-research-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:900;background:#e0e7ff;color:#3730a3}
+.legal-research-status.warning{background:#fff7ed;color:#9a3412}
+.legal-research-status.danger{background:#fee2e2;color:#991b1b}
+.legal-research-status.success{background:#dcfce7;color:#166534}
+.legal-research-result{font-size:13px;line-height:1.6;color:#1f2937;white-space:pre-wrap;margin:10px 0}
+.legal-research-sources{margin:8px 0 0;padding-left:18px;font-size:11.5px;line-height:1.5}
+.legal-research-sources a{color:#3730a3;overflow-wrap:anywhere}
+.legal-research-note{font-size:10.5px;line-height:1.45;color:#64748b;margin-top:10px}
+.legal-research-btn{width:100%;margin-top:8px;background:#1e3a8a;color:#fff;border:0;border-radius:11px;padding:12px;font-weight:900;font-size:12.5px;cursor:pointer}
+.legal-research-btn:disabled{opacity:.55;cursor:wait}
+/* Modern tokens & Grid layout */
+:root{--ink:#17233b;--muted:#66748b;--line:#e4eaf3;--blue:#315eea;--blue2:#2448c7;--mint:#0c9b78;--surface:#fff;--soft:#f5f7fc;--shadow:0 16px 42px rgba(27,45,82,.09)}
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.container{max-width:560px;border:1px solid #e8edf5;border-radius:26px;padding:clamp(16px,3vw,28px);background:rgba(255,255,255,.97);box-shadow:var(--shadow)}
+.icon-btn{white-space:nowrap;height:40px;border:1px solid var(--line);background:#fff;border-radius:13px;color:var(--ink);transition:.18s}
+.icon-btn:hover,.dash-quicknav button:hover{border-color:#b9c9f8;background:#f5f7ff}
+.home-view{text-align:left}
+.queue-box{background:linear-gradient(145deg,#effbf7,#f8fffc);border:1px solid #bdebdc;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(12,155,120,.07)}
+.queue-title{font-size:14px;color:#08765d}
+.thumbs-grid{gap:10px}
+.thumb-item{width:74px;height:92px;border-radius:11px;border:1px solid #a9dfd0;box-shadow:0 3px 10px rgba(14,80,65,.08)}
+.thumb-del{width:21px;height:21px;line-height:21px}
+.picker-card{border-radius:19px;padding:18px;border:1px solid var(--line);background:#fff;box-shadow:0 5px 18px rgba(27,45,82,.04)}
+.picker-doc,.gallery-picker{background:linear-gradient(145deg,#f3f6ff,#fff);border-color:#d6e0ff}
+.picker-label{font-size:14px;letter-spacing:.01em}
+.picker-help{font-size:13px;color:var(--muted)}
+.btn{min-height:48px;border-radius:14px;transition:transform .16s,box-shadow .16s,filter .16s}
+.btn:hover{filter:brightness(.98);box-shadow:0 8px 18px rgba(32,54,100,.12)}
+.btn-analyze{background:linear-gradient(135deg,#0da985,#087c68);box-shadow:0 9px 22px rgba(12,155,120,.2)}
+.btn-secondary{background:#d1fae5;color:#065f46;border:1px solid #d6e0ff}
+.status-bar{background:#f5f7fb;border:1px solid var(--line);padding:11px 13px;color:#53627a;border-radius:12px}
+.api-box{background:#f7f9fd;border:1px solid var(--line);border-radius:18px;padding:18px}
+.api-box input,.chat-row input{min-height:44px;border:1px solid #d7dfeb;border-radius:12px}
+.dashboard-mode #sec-summary{grid-column:1/-1;background:linear-gradient(120deg,#eefbf6,#fbfffd);border-color:#cceee2;border-left:4px solid #0da985}
+.dashboard-mode #sec-risks{grid-column:span 6;background:linear-gradient(145deg,#fff5f5,#fff 72%);border-left:4px solid #e65361}
+.dashboard-mode #sec-reg{grid-column:span 6;background:linear-gradient(145deg,#eff6ff,#fff 72%);border-left:4px solid #2563eb}
+.dashboard-mode #sec-laws{grid-column:span 6;background:linear-gradient(145deg,#f3f6ff,#fff 72%);border-left:4px solid #4d70e8}
+.dashboard-mode #sec-dates{grid-column:span 6;background:linear-gradient(145deg,#fffaf0,#fff 72%);border-left:4px solid #e4a12d}
+.dashboard-mode #sec-gdpr,.dashboard-mode #sec-pec,.dashboard-mode #sec-chat,.dashboard-mode #sec-new{grid-column:1/-1}
+.dashboard-mode #sec-gdpr{background:linear-gradient(145deg,#f5f7fb,#fff 72%);border-left:4px solid #64748b}
+.dashboard-mode #sec-pec{border-left:4px solid #4d70e8}
+.dashboard-mode #sec-chat{border-left:4px solid #0da985}
+.radar-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-column:1/-1}
+.overview-item{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:3px;box-shadow:0 4px 14px rgba(27,45,82,.035)}
+.overview-number{font-size:22px;font-weight:850;letter-spacing:-.04em;color:#2448c7;font-variant-numeric:tabular-nums}
+.overview-label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.dash-quicknav{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:thin}
+.dash-quicknav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#40506a;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:750;cursor:pointer;transition:.18s}
+.dash-quicknav button.active{background:#eaf0ff;border-color:#b9c9f8;color:#2448c7}
+/* Hero Condominio */
+.radar-hero{position:relative;overflow:hidden;padding:clamp(23px,5vw,38px);margin:4px 0 19px;border-radius:26px;color:#fff;background:radial-gradient(circle at 88% 8%,rgba(245,158,11,.38),transparent 38%),linear-gradient(135deg,#062825 0%,#0f4c45 58%,#156f64 100%);box-shadow:0 18px 42px rgba(6,40,37,.22)}
+.radar-hero:after{content:"";position:absolute;width:220px;height:220px;right:-95px;bottom:-130px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
+.hero-topline{display:flex;align-items:center;gap:8px;color:#f7d98c;font-size:10px;font-weight:850;letter-spacing:.16em}
+.hero-pulse{width:7px;height:7px;border-radius:50%;background:#56e0b5;box-shadow:0 0 0 5px rgba(86,224,181,.13)}
+.hero-brand{display:flex;align-items:center;gap:9px;margin:21px 0 16px;font-size:15px;font-weight:900;letter-spacing:.08em}.hero-brand-light{font-weight:550;color:#7dd3fc}
+.hero-shield{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(125,211,252,.4);border-radius:11px;background:rgba(255,255,255,.1);font-size:22px}
+.radar-hero h1{margin:0;color:#fff;font-size:clamp(34px,7.5vw,52px);line-height:.98;font-weight:950;letter-spacing:-.05em}.radar-hero h1 span{color:#7dd3fc}
+.hero-copy{position:relative;z-index:1;max-width:570px;margin:17px 0 18px;color:#e0e8fa;font-size:14px;line-height:1.65;text-align:justify}
+.hero-promise{display:flex;flex-wrap:wrap;gap:8px 13px;color:#f4f7ff;font-size:11px;font-weight:750}
+.hero-bottomline{position:relative;z-index:1;margin-top:22px;padding-top:13px;border-top:1px solid rgba(255,255,255,.16);color:#aebfe5;font-size:10px;font-weight:850;letter-spacing:.15em}
+.document-examples{margin:0 0 21px}.examples-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 10px}.examples-heading span,.capture-heading strong{font-size:10.5px;font-weight:900;letter-spacing:.11em;color:#52617a}.examples-heading small{font-size:11px;font-weight:700;color:#52617a}
+.example-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.example-card{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 10px;border:1px solid #e6ebf3;border-radius:15px;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 4px 13px rgba(27,45,82,.035)}
+.example-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#eef3ff;font-size:18px}.example-card strong{display:block;color:#1b2942;font-size:12px;font-weight:850}.example-card small{display:block;margin-top:3px;color:#52617a;font-size:10px;font-weight:700;line-height:1.35}
+.examples-foot{margin:9px 2px 0;color:#52617a;font-size:12px;font-weight:700;line-height:1.45}
+.capture-heading{display:flex;align-items:center;gap:11px;margin:0 2px 11px}.capture-number{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#eaf0ff;color:#315eea;font-size:12px;font-weight:900}.capture-heading strong{display:block;color:#253550}.capture-heading small{display:block;margin-top:3px;color:#7a879b;font-size:11px}
+.camera-select{min-height:54px;font-size:14px;letter-spacing:.025em;box-shadow:0 8px 20px rgba(225,29,72,.17)}
+.gallery-select{min-height:49px;font-size:12px;letter-spacing:.02em}
+.radar-disclaimer{margin:12px 3px 0;color:#52617a;font-size:10.5px;font-weight:700;line-height:1.5;text-align:center}
+@media(max-width:760px){
+body{padding:8px}
+.container.dashboard-mode{max-width:100%;padding:14px;border-radius:20px}
+.dashboard-mode .dash-view{grid-template-columns:1fr;gap:12px}
+.dashboard-mode .dash-header,.dashboard-mode #sec-summary,.dashboard-mode #sec-risks,.dashboard-mode #sec-reg,.dashboard-mode #sec-laws,.dashboard-mode #sec-dates,.dashboard-mode #sec-gdpr,.dashboard-mode #sec-pec,.dashboard-mode #sec-chat,.dashboard-mode #sec-new{grid-column:1}
+.dashboard-mode .section-card{padding:17px;border-radius:17px}
+.dashboard-mode .dash-header h2{font-size:21px!important}
+.radar-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.overview-number{font-size:19px}
+.dashboard-mode .btn-small{width:100%}
+}
+@media print {
+body { background: #fff !important; padding: 0 !important; }
+.container.dashboard-mode { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+.top-bar, .dash-quicknav, #sec-gdpr, #sec-chat, #sec-new, .btn, .icon-btn, .legal-research-btn { display: none !important; }
+.dash-header { background: #0b1d3a !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pec-box { max-height: none !important; overflow: visible !important; }
+.section-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; margin-bottom: 12px !important; }
+}
+🏢
+RADAR-CONDOMINIO
+Accesso riservato. Inserisci il codice di autorizzazione.
+SBLOCCA ACCESSO
+Codice non valido.
+const RADAR_PIN = "2026";
+if (sessionStorage.getItem("radar_cond_unlocked") === "1") {
+document.getElementById("radarLockScreen").style.display = "none";
+}
+function checkRadarPin() {
+if (document.getElementById("radarPinInput").value.trim() === RADAR_PIN) {
+sessionStorage.setItem("radar_cond_unlocked", "1");
+document.getElementById("radarLockScreen").style.display = "none";
+} else {
+document.getElementById("radarPinErr").style.display = "block";
+}
+}
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keydown", e => {
+if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "C")) || (e.ctrlKey && (e.key === "u" || e.key === "U" || e.key === "s" || e.key === "S"))) {
+e.preventDefault();
+}
+});
+  </script>
+
+<div class="container">
+  <div class="top-bar">
+    <span class="badge-version">🏢 RADAR-CONDOMINIO · CONTROLLO VERBALI, BILANCI &amp; REGOLAMENTI · V1.0</span>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openArchive()">📂 Archivio (<span id="archCount">0</span>)</button>
+      <button class="icon-btn" onclick="toggleApiBox()">⚙️</button>
+    </div>
   </div>
-</div>
 
-<div class="app-shell">
-  <header class="topbar">
-    <div class="tb-brand">
-      <span class="tb-dot"></span>
-      <span>RADAR-CONDOMINIO · V1.0</span>
-    </div>
-    <div class="tb-actions">
-      <button type="button" class="tb-btn" onclick="openArchiveModal()">🗂️ Archivio (<span id="archCount">0</span>)</button>
-      <button type="button" class="tb-btn tb-gear" onclick="toggleApiModal()" title="Chiave API">⚙️</button>
-    </div>
-  </header>
-  <div id="homeView">
-    <section class="radar-hero">
-      <div class="hero-topline"><span class="hero-pulse"></span> CONTROLLO LEGITTIMITÀ &amp; CONTABILITÀ</div>
+  <div class="api-box" id="apiBox">
+    <label for="apiKeyInput">Chiave API di Google Gemini (salvata solo su questo dispositivo):</label>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+    <button class="btn btn-dark btn-small" onclick="saveApiKey()">Salva la chiave</button>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div class="home-view" id="homeView">
+    <section class="radar-hero" aria-labelledby="radarHeroTitle">
+      <div class="hero-topline" style="font-size:10px"><span class="hero-pulse"></span> CONTROLLO LEGITTIMITÀ &amp; CONTABILITÀ CONDOMINIALE</div>
       <div class="hero-brand"><span class="hero-shield">🏢</span><span>RADAR<span class="hero-brand-light">-CONDOMINIO</span></span></div>
-      <h1>CONTROLLA OGNI ATTO<br><span>DEL CONDOMINIO.</span></h1>
-      <p class="hero-copy">Scatta una foto o carica convocazioni, verbali di assemblea, consuntivi, preventivi lavori e tabelle di riparto: verifica quorum ex art. 1136 c.c., spese non dovute, scadenza 30 giorni e genera istanze PEC.</p>
+      <h1 id="radarHeroTitle">CONTROLLA OGNI ATTO<br><span>DEL CONDOMINIO.</span></h1>
+      <p class="hero-copy" style="text-align:justify">Scatta una foto o carica convocazioni, verbali di assemblea, consuntivi, preventivi lavori e tabelle di riparto: verifica quorum ex art. 1136 c.c., spese non dovute, scadenza 30 giorni e genera istanze PEC o diffide.</p>
       <div class="hero-promise">
-        <span><span style="color:#65e0b8;margin-right:5px">✓</span>Quorum art. 1136 c.c.</span>
-        <span><span style="color:#65e0b8;margin-right:5px">✓</span>Riparto millesimi</span>
-        <span><span style="color:#65e0b8;margin-right:5px">✓</span>Regolamento interno</span>
+        <span style="white-space:nowrap;color:inherit;margin:0"><span style="color:#65e0b8;margin-right:5px">✓</span>Quorum art. 1136 c.c.</span>
+        <span style="white-space:nowrap;color:inherit;margin:0"><span style="color:#65e0b8;margin-right:5px">✓</span>Riparto millesimi</span>
+        <span style="white-space:nowrap;color:inherit;margin:0"><span style="color:#65e0b8;margin-right:5px">✓</span>Regolamento interno</span>
       </div>
-      <div class="hero-bottomline">CODICE CIVILE ARTT. 1117–1139 · DISP. ATT. C.C. · CASSAZIONE</div>
+      <div class="hero-bottomline">CODICE CIVILE ARTT. 1117–1139 · DISP. ATT. C.C. · GIURISPRUDENZA CASSAZIONE</div>
     </section>
 
-    <section class="card">
-      <div class="sec-head"><span>COSA PUOI CONTROLLARE</span><small>6 categorie chiave</small></div>
+    <section class="document-examples" aria-label="Documenti che puoi analizzare">
+      <div class="examples-heading"><span>COSA PUOI CONTROLLARE</span><small style="font-size:11px;font-weight:700;color:#52617a">6 categorie chiave</small></div>
       <div class="example-grid">
-        <article class="example-card"><span class="example-icon">🗳️</span><div><strong>Verbale Assemblea</strong><small>Quorum e vizi impugnabili</small></div></article>
-        <article class="example-card"><span class="example-icon">📨</span><div><strong>Convocazione e OdG</strong><small>Preavviso 5 gg e extra OdG</small></div></article>
-        <article class="example-card"><span class="example-icon">💶</span><div><strong>Consuntivo e Riparto</strong><small>Errori millesimi e quote</small></div></article>
-        <article class="example-card"><span class="example-icon">🏗️</span><div><strong>Lavori Straordinari</strong><small>Fondo speciale art. 1135</small></div></article>
-        <article class="example-card"><span class="example-icon">🏠</span><div><strong>Proprietario / Inquilino</strong><small>Spese ordinarie vs straord.</small></div></article>
-        <article class="example-card"><span class="example-icon">⚖️</span><div><strong>Amministratore</strong><small>Compenso, c/c e privacy</small></div></article>
+        <article class="example-card"><span class="example-icon">🗳️</span><div><strong>Verbale Assemblea</strong><small>Quorum art. 1136 c.c. e vizi impugnabili</small></div></article>
+        <article class="example-card"><span class="example-icon">📨</span><div><strong>Convocazione e OdG</strong><small>Preavviso 5 gg art. 66 disp. att. c.c.</small></div></article>
+        <article class="example-card"><span class="example-icon">💶</span><div><strong>Consuntivo e Riparto</strong><small>Errori millesimi, tabelle e quote</small></div></article>
+        <article class="example-card"><span class="example-icon">🏗️</span><div><strong>Lavori Straordinari</strong><small>Fondo speciale obbligatorio art. 1135</small></div></article>
+        <article class="example-card"><span class="example-icon">🏠</span><div><strong>Proprietario / Inquilino</strong><small>Spese ordinarie vs straordinarie</small></div></article>
+        <article class="example-card"><span class="example-icon">⚖️</span><div><strong>Amministratore</strong><small>Compenso, c/c condominiale e privacy</small></div></article>
       </div>
+      <p class="examples-foot" style="font-size:12px;font-weight:700;color:#52617a">E anche diffide, solleciti di pagamento, tabelle millesimali, regolamenti contrattuali e contratti d'appalto.</p>
     </section>
 
-    <section class="card reg-card">
-      <div class="sec-head"><span>📚 REGOLAMENTO DEL CONDOMINIO</span><small>Memoria permanente</small></div>
-      <div class="reg-bar">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="useRegToggle" checked onchange="saveRegSettings()"> Includi nell'analisi</label>
-        <span id="regCountBadge" style="color:#2563eb">0 file salvati</span>
+    <!-- MODULO REGOLAMENTO CONDOMINIALE PERMANENTE -->
+    <div class="picker-card" style="background:linear-gradient(145deg,#fffbeb,#fff);border-color:#fde68a;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span class="picker-label" style="color:#92400e;margin:0;">📚 REGOLAMENTO DEL CONDOMINIO</span>
+        <span class="tag tag-media" style="margin:0;">MEMORIA PERMANENTE</span>
       </div>
-      <div id="regFilesList"></div>
-      <label class="btn-reg-up">📄 + Carica Regolamento / Tabelle Millesimali (PDF o Foto)<input type="file" accept="application/pdf,image/*" multiple hidden onchange="handleRegFiles(this.files)"></label>
-      <textarea class="reg-notes" id="regCustomNotes" placeholder="Oppure incolla qui clausole particolari del tuo Regolamento contrattuale o criteri speciali di riparto (salvataggio automatico)..." oninput="saveRegSettings()"></textarea>
-    </section>
+      <p class="picker-help" style="margin-bottom:10px;">Carica una sola volta il Regolamento o le Tabelle Millesimali (PDF o Foto): restano salvati sul dispositivo e verranno confrontati in ogni futura analisi.</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;padding:10px 12px;border-radius:12px;border:1px solid #fcd34d;margin-bottom:10px;gap:8px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#78350f;cursor:pointer;margin:0;">
+          <input type="checkbox" id="useRegolamentoChk" checked style="width:17px;height:17px;accent-color:#d97706;">
+          Includi nell'analisi (<span id="regCount">0</span> pag. salvate)
+        </label>
+        <button type="button" class="clear-btn" id="clearRegBtn" style="display:none" onclick="clearRegolamento()">Elimina</button>
+      </div>
+      <label class="btn btn-secondary" for="regInput" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;min-height:44px;font-size:13px;cursor:pointer;">
+        📄 + Carica Regolamento / Tabelle (PDF o Foto)
+      </label>
+      <input type="file" id="regInput" accept="image/*,application/pdf,.pdf" multiple onchange="handleRegolamentoFiles(this)" style="display:none;">
+    </div>
+    <div class="capture-heading"><span class="capture-number">01</span><div><strong>SCANSIONA UN ATTO CONDOMINIALE</strong><small>Scatta una foto oppure carica più pagine.</small></div></div>
 
-    <section class="card">
-      <div class="sec-head"><span>SCANSIONA UN ATTO CONDOMINIALE</span><small id="todayLabel"></small></div>
-      <label class="btn-cam-big">📸 SCATTA FOTO ALL'ATTO<input type="file" accept="image/*" capture="environment" hidden onchange="handleDocFiles(this.files)"></label>
-      <label class="btn-gal">📁 Carica PDF o foto dalla galleria<input type="file" accept="application/pdf,image/*" multiple hidden onchange="handleDocFiles(this.files)"></label>
-      <div class="queue-grid" id="queueGrid"><div class="queue-empty">Nessuna pagina inserita. Scatta una foto o carica un PDF.</div></div>
-      <button class="btn-analyze" id="analyzeBtn" disabled onclick="startAnalysis()">🔍 AVVIA ANALISI CONDOMINIALE</button>
-      <div class="err-box" id="errBox"></div>
-    </section>
-    <p class="radar-disclaimer">RADAR-CONDOMINIO offre supporto informativo e non sostituisce il parere di un legale o la mediazione civile obbligatoria.</p>
+    <div class="queue-box">
+      <div class="queue-header">
+        <span class="queue-title" id="queueTitle">📋 Pagine acquisite: 0</span>
+        <button class="clear-btn" id="clearQueueBtn" style="display:none" onclick="clearQueue()">Svuota tutto</button>
+      </div>
+      <div class="thumbs-grid" id="thumbsGrid"><span style="font-size:12px;color:#047857;">Nessuna pagina ancora inserita. Scatta una foto o carica un PDF.</span></div>
+      <button class="btn btn-analyze" onclick="startAnalysis()">
+        🔎 AVVIA ANALISI CONDOMINIALE (<span id="btnCount">0</span>)
+      </button>
+    </div>
+
+    <div class="picker-card picker-cam gallery-picker">
+      <div class="picker-label">📷 INQUADRA E FOTOGRAFA</div>
+      <p class="picker-help">Scatta una pagina alla volta con la fotocamera posteriore oppure seleziona foto e PDF multipagina dalla galleria.</p>
+      <label class="btn camera-select" for="cameraInput">📸 SCATTA FOTO ALL'ATTO</label>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleFiles(this)">
+      <label class="btn btn-secondary gallery-select" for="docInput">📁 CARICA PDF O FOTO DALLA GALLERIA</label>
+      <input type="file" id="docInput" accept="image/*,application/pdf,.pdf" multiple onchange="handleFiles(this)">
+    </div>
+
+    <div class="status-bar" id="statusBar">Pronto. Fotografa, carica immagini oppure seleziona un PDF.</div>
+    <p class="radar-disclaimer" style="font-weight:700;color:#52617a">RADAR-CONDOMINIO offre supporto informativo e non sostituisce il parere di un legale o la mediazione civile obbligatoria.</p>
+    <div class="error-msg" id="errorMsg"></div>
   </div>
 
-  <div id="loadingView">
+  <!-- LOADER VIEW -->
+  <div class="loader-view" id="loaderView">
     <div class="spinner"></div>
-    <h3 style="margin:0 0 6px;color:#0c1b3a;font-size:17px">Analisi giuridica e contabile...</h3>
-    <p id="loadingSub" style="margin:0;font-size:12.5px;color:#64748b">Verifica quorum, millesimi e Regolamento Condominiale...</p>
+    <h3 id="loaderTitle" style="margin:0 0 8px;">Analisi giuridica e contabile...</h3>
+    <p id="loaderSub" style="font-size:13px;color:#6b7280;margin:0;">Verifica quorum, millesimi, Regolamento Condominiale e oscuramento dati.</p>
   </div>
 
-  <div id="dashView">
-    <div class="verdict-banner">
-      <span class="v-badge" id="resLivello">ESITO ANALISI</span>
-      <h2 id="resTitolo">Titolo documento</h2>
-      <p id="resSintesi">Sintesi esecutiva...</p>
+  <!-- ARCHIVE VIEW -->
+  <div class="archive-view" id="archiveView">
+    <div class="dash-header">
+      <h2 style="margin:0;font-size:18px;">📂 Archivio Analisi</h2>
+      <button class="icon-btn" onclick="showView('homeView')">← Inizio</button>
     </div>
-
-    <div class="kpi-grid">
-      <div class="kpi-box kpi-red">
-        <span class="kpi-num" id="kpiAnomalie">0</span>
-        <span class="kpi-lbl">Vizi / Anomalie</span>
-      </div>
-      <div class="kpi-box kpi-amber">
-        <span class="kpi-num" id="kpiTermine">30 gg</span>
-        <span class="kpi-lbl">Termine Art. 1137</span>
-      </div>
-      <div class="kpi-box kpi-blue">
-        <span class="kpi-num" id="kpiImporto">N/D</span>
-        <span class="kpi-lbl">Importo Rilevato</span>
-      </div>
-      <div class="kpi-box kpi-green">
-        <span class="kpi-num" id="kpiQuorum">Verificato</span>
-        <span class="kpi-lbl">Stato Quorum / Atti</span>
-      </div>
-    </div>
-
-        <div class="doc-card" id="docViewerCard">
-      <div class="sec-head" style="margin-bottom:8px">
-        <span>📄 DOCUMENTO ANALIZZATO</span>
-        <button type="button" class="btn-blur" id="blurToggleBtn" onclick="toggleObscure()">🙈 Oscura dati</button>
-      </div>
-      <div class="page-tabs" id="docPageTabs"></div>
-      <div class="doc-preview-wrap" id="docPreviewWrap"></div>
-    </div>
-    <div class="sec-card" style="border-left-color:#dc2626"><h3>🚨 Anomalie, Vizi e Ripartizioni Critiche</h3><ul id="resAnomalie" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
-    <div class="sec-card" style="border-left-color:#2563eb"><h3>📚 Confronto con Regolamento Condominiale</h3><ul id="resRegolamento" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
-    <div class="sec-card" style="border-left-color:#2563eb"><h3>⚖️ Verifica Codice Civile e Giurisprudenza</h3><ul id="resLegge" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
-    <div class="sec-card" style="border-left-color:#d97706"><h3>⏳ Scadenze Perentorie (30 gg Impugnazione)</h3><ul id="resScadenze" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
-     d8;background:#f8fbff">
-      <div class="sec-head"><span>VERIFICA NORMATIVA ONLINE</span><small id="legalBadge" style="color:#1d4ed8">IN ATTESA</small></div>
-      <button type="button" class="btn-full btn-blue" id="legalBtn" onclick="runLegalVerification()">⚖️ AGGIORNA VERIFICA GIURIDICA</button>
-      <div id="legalText" style="font-size:12px;margin-top:8px;white-space:pre-line;text-align:justify"></div>
-      <ul id="legalSources" style="margin:6px 0 0;padding-left:16px;font-size:11px"></ul>
-    </div>
-
-    <div class="sec-card" style="border-left-color:#16a34a">
-      <h3>✉️ Bozza PEC / Raccomandata per l'Amministratore</h3>
-      <div id="resPecOggetto" style="font-size:12px;font-weight:800;margin-bottom:6px"></div>
-      <div id="resPecTesto" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:12px;white-space:pre-wrap;line-height:1.45"></div>
-      <div class="btn-row-2" style="margin-top:8px">
-        <button type="button" class="btn-full btn-green" onclick="copyPec()">📋 COPIA PEC</button>
-        <button type="button" class="btn-full btn-amber" onclick="downloadIcs()">📅 PROMEMORIA (.ICS)</button>
-      </div>
-    </div>
-
-    <div class="sec-card">
-      <h3>💬 Chiedi chiarimenti sull'atto</h3>
-      <div class="chat-box" id="chatLog"></div>
-      <div class="chat-bar">
-        <input type="text" id="chatInput" placeholder="Es. Posso impugnare se ero assente?" onkeydown="if(event.key==='Enter')sendChat()">
-        <button type="button" onclick="sendChat()">Invia</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="archiveModal" onclick="if(event.target===this)closeModals()">
-  <div class="modal-card">
-    <div class="sec-head"><span>🗂️ ARCHIVIO ANALISI</span><small style="cursor:pointer;color:#dc2626" onclick="clearArchive()">Svuota tutto</small></div>
     <div id="archiveList"></div>
-    <button type="button" class="btn-full btn-navy" style="margin-top:12px" onclick="closeModals()">Chiudi</button>
   </div>
-</div>
 
-<div class="modal-bg" id="apiModal" onclick="if(event.target===this)closeModals()">
-  <div class="modal-card">
-    <div class="sec-head"><span>🔑 IMPOSTAZIONI API KEY</span><small style="color:#16a34a">Locale</small></div>
-    <p style="font-size:12px;color:#64748b;margin:0 0 10px">Inserisci la chiave Google AI Studio salvata solo sul tuo dispositivo.</p>
-    <div class="chat-bar">
-      <input type="password" id="apiKeyField" placeholder="AIza...">
-      <button type="button" onclick="saveApiKeyField()">Salva</button>
+  <!-- DASHBOARD VIEW -->
+  <div class="dash-view" id="dashView">
+    <div class="dash-header">
+      <h2 style="margin:0;font-size:18px;">Rapporto Analisi Condominiale</h2>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" onclick="openArchive()">📂</button>
+        <button class="icon-btn" onclick="window.print()">🖨️ Stampa / PDF</button>
+        <button class="icon-btn" onclick="newScan()">🔄 Nuovo</button>
+      </div>
     </div>
-    <button type="button" class="btn-full btn-navy" style="margin-top:12px" onclick="closeModals()">Chiudi</button>
+
+    <div class="radar-overview">
+      <div class="overview-item"><span class="overview-number" id="kpiRisks">—</span><span class="overview-label">Vizi / Anomalie</span></div>
+      <div class="overview-item"><span class="overview-number" id="kpiLaws">—</span><span class="overview-label">Verifiche C.C.</span></div>
+      <div class="overview-item"><span class="overview-number" id="kpiDates">—</span><span class="overview-label">Scadenze (30 gg)</span></div>
+    </div>
+
+    <nav class="dash-quicknav">
+      <button type="button" onclick="radarGoTo('sec-risks')">Vizi</button>
+      <button type="button" onclick="radarGoTo('sec-reg')">Regolamento</button>
+      <button type="button" onclick="radarGoTo('sec-laws')">Codice Civile</button>
+      <button type="button" onclick="radarGoTo('sec-dates')">30 Giorni</button>
+      <button type="button" onclick="radarGoTo('sec-gdpr')">Privacy</button>
+      <button type="button" onclick="radarGoTo('sec-pec')">Bozza PEC</button>
+      <button type="button" onclick="radarGoTo('sec-chat')">Assistente</button>
+    </nav>
+
+    <div class="section-card card-green" id="sec-summary">
+      <h3>🟢 Esito in parole semplici</h3>
+      <p id="resSintesi" style="font-size:13px;line-height:1.5;margin:0;"></p>
+    </div>
+
+    <div class="section-card card-red" id="sec-risks">
+      <h3>🚨 Anomalie, Vizi e Ripartizioni Critiche</h3>
+      <ul class="item-list" id="resTrappole"></ul>
+    </div>
+
+    <div class="section-card card-yellow" id="sec-reg">
+      <h3>📚 Confronto con Regolamento Condominiale</h3>
+      <ul class="item-list" id="resRegolamento"></ul>
+    </div>
+
+    <div class="section-card card-blue" id="sec-laws">
+      <h3>⚖️ Verifica Codice Civile e Giurisprudenza</h3>
+      <ul class="item-list" id="resLegge"></ul>
+    </div>
+
+    <div class="section-card card-yellow" id="sec-dates">
+      <h3>⏳ Scadenze Perentorie (30 gg Impugnazione art. 1137 c.c.)</h3>
+      <ul class="item-list" id="resScadenze"></ul>
+      <div id="icsButtons"></div>
+    </div>
+
+    <div class="section-card card-dark" id="sec-gdpr">
+      <h3>🕶️ Oscuramento automatico dei dati personali</h3>
+      <p id="gdprInfo" style="font-size:12px;color:#4b5563;margin:0 0 8px;"></p>
+      <div id="gdprGallery"></div>
+      <button class="btn btn-green btn-small" id="btnPdfGdpr" style="display:none" onclick="downloadAllRedactedPDF()">
+        📄 Scarica Fascicolo Censurato (PDF Unico)
+      </button>
+    </div>
+
+    <div class="section-card card-blue" id="sec-pec">
+      <h3>✉️ Bozza PEC / Raccomandata per l'Amministratore</h3>
+      <div style="font-size:12px;font-weight:800;color:#4338ca;margin-bottom:6px;" id="resPecOggetto"></div>
+      <div class="pec-box" id="resPecTesto" style="text-align:justify"></div>
+      <button class="btn btn-green btn-small" onclick="copyPec()">📋 Copia Testo PEC</button>
+    </div>
+
+    <div class="section-card card-blue" id="sec-chat">
+      <h3>💬 Chiedi chiarimenti sull'atto condominiale</h3>
+      <div class="quick-chips">
+        <span class="chip" onclick="sendQuickChat('Prepara diffida formale con invito alla mediazione civile ex D.Lgs. 28/2010')">⚖️ Diffida e Mediazione</span>
+        <span class="chip" onclick="sendQuickChat('Richiedi copia giustificativi di spesa e estratto conto condominiale ex art. 1130-bis c.c.')">💶 Accesso Giustificativi</span>
+        <span class="chip" onclick="sendQuickChat('Chiedi convocazione assemblea straordinaria per revoca o rettifica delibera')">🗳️ Convocazione Assemblea</span>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-row">
+        <input type="text" id="chatInput" placeholder="Scrivi domanda su verbale, quorum o spese..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button onclick="sendChat()">Invia</button>
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" style="margin-top:8px;" onclick="newScan()">← Analizza un altro documento</button>
   </div>
 </div>
-
 <script>
-  const GEMINI_BASE = ["https://generativelanguage", "googleapis", "com/v1beta/models/"].join(".");
-  const RADAR_PIN = "2026";
-  const DB_NAME = "radar_condominio_db";
-  const ARCHIVE_KEY = "radar_condominio_archive_v1";
-  const REG_SETTINGS_KEY = "radar_condominio_reg_settings_v1";
+const SYSTEM_PROMPT = `Sei un giurista e revisore contabile esperto in Diritto Condominiale italiano (artt. 1117–1139 c.c., artt. 61–72 disp. att. c.c., Legge 220/2012 e giurisprudenza della Corte di Cassazione), al servizio di un condomino o consigliere di condominio. Adotta un registro forense, rigoroso, oggettivo e tecnico-giuridico.
+Analizza l'atto condominiale (Convocazione, Verbale di Assemblea, Rendiconto Consuntivo, Preventivo, Riparto spese, Contratto d'appalto o Diffida) in tutte le sue pagine nell'ordine fornito, confrontandolo anche con le eventuali pagine del Regolamento Condominiale / Tabelle Millesimali allegate come riferimento permanente.
+Verifica sistematicamente:
+- Convocazione e Assemblea: preavviso di almeno 5 giorni prima della prima convocazione (art. 66 disp. att. c.c.), completezza Ordine del Giorno (divieto delibere su "Varie ed eventuali"), calcolo doppio quorum costitutivo e deliberativo in 1ª e 2ª convocazione (art. 1136 c.c.), limiti alle deleghe (art. 67 disp. att. c.c.), conflitto di interessi.
+- Lavori e Appalti: obbligatorietà del fondo speciale di pari importo per opere di manutenzione straordinaria e innovazioni (art. 1135 c.c. n. 4), distinzione tra spese ordinarie e straordinarie (anche tra locatore e conduttore ex L. 392/1978 e art. 1576 c.c.).
+- Riparto Spese e Contabilità: applicazione corretta dei criteri legali (art. 1123 c.c. proprietà, uso differenziato, scale/ascensori art. 1124 c.c., lastrici solari art. 1126 c.c.) o delle deroghe contenute in un Regolamento di natura contrattuale; requisiti del rendiconto ex art. 1130-bis c.c. (registro contabilità, riepilogo finanziario, nota sintetica esplicativa).
+- Amministratore: obblighi ex artt. 1129 e 1130 c.c., specificazione analitica del compenso a pena di nullità della nomina (art. 1129 c. 14 c.c.), transito somme su c/c intestato al condominio, tutela privacy (divieto affissione dati morosi in bacheca).
+- Impugnazioni: distinzione tra delibere annullabili (termine perentorio di 30 giorni dalla deliberazione per dissenzienti/astenuti o dalla comunicazione del verbale per gli assenti ex art. 1137 c.c., soggetto a mediazione obbligatoria ex D.Lgs. 28/2010) e delibere nulle (imprescrittibili, es. lesione diritti individuali o riparto in violazione criteri legali senza unanimità).
 
-  let API_KEY = localStorage.getItem("radar_gemini_key") || "";
-  document.getElementById("apiKeyField").value = API_KEY;
+Restituisci esclusivamente JSON valido:
+- sintesi: qualificazione giuridica dell'atto (condominio, data assemblea/atto, oggetto, importi ed effetti giuridico-contabili, max 3 righe).
+- contesto_estratto: ricostruzione analitica di convocazione, presenti/deleghe, millesimi, delibere adottate, voci di spesa, tabelle applicate e importi.
+- trappole: array di {titolo, spiegazione (vizi di convocazione, difetto quorum, errori di riparto millesimale, assenza fondo speciale, clausole nulle o annullabili), gravita ("alta" o "media")}.
+- confronto_regolamento: array di {clausola (articolo del Regolamento/Tabella o "Nessun regolamento allegato"), esito ("conforme", "violazione" o "non_applicabile"), dettaglio (verifica puntualissima tra l'atto esaminato e il Regolamento/Tabelle in memoria)}.
+- verifica_legge: array di {norma (articolo Codice Civile / disp. att. / Cassazione), esito ("regolare", "annullabile" o "nulla"), dettaglio (valutazione tecnico-giuridica)}.
+- scadenze: array di {azione (es. Impugnazione delibera art. 1137 c.c. / Avvio mediazione, Versamento rata, Riscontro amministratore), data_iso ("YYYY-MM-DD"), dettaglio (specificando la decorrenza dei 30 giorni dalla data dell'assemblea o dal ricevimento del verbale)}. Inserisci elementi SOLO se nell'atto esiste una data reale o calcolabile con certezza; altrimenti lascia [].
+- contromossa: {oggetto_pec, testo_bozza (bozza formale pronta per PEC o Raccomandata A/R all'Amministratore di contestazione delibera/riparto, richiesta accesso documenti ex art. 1130-bis c.c. o diffida stragiudiziale)}.
+- pii_per_pagina: array con un elemento per ogni immagine dell'ATTO ESAMINATO (escludendo le pagine del regolamento), numerate da 1 a N, ciascuno contenente {pagina: numero progressivo da 1, boxes: [[ymin, xmin, ymax, xmax], ...]} con coordinate normalizzate 0-1000 dei dati personali di persone fisiche (nomi dei condomini, CF, indirizzi privati, IBAN, firme).`;
 
-  function toggleApiModal() { document.getElementById("apiModal").style.display = "flex"; }
-  function closeModals() {
-    document.getElementById("archiveModal").style.display = "none";
-    document.getElementById("apiModal").style.display = "none";
-  }
-  function saveApiKeyField() {
-    const v = document.getElementById("apiKeyField").value.trim();
-    localStorage.setItem("radar_gemini_key", v);
-    API_KEY = v;
-    closeModals();
-    alert("API Key salvata sul dispositivo!");
-  }
-
-  let docQueue = [];
-  let regFiles = [];
-  let currentReport = null;
-  let chatHistory = [];
-  let isObscured = false;
-
-  if (sessionStorage.getItem("radar_cond_unlocked") === "1") {
-    document.getElementById("pinGate").style.display = "none";
-  }
-  function unlockApp() {
-    if (document.getElementById("pinInput").value.trim() === RADAR_PIN) {
-      sessionStorage.setItem("radar_cond_unlocked", "1");
-      document.getElementById("pinGate").style.display = "none";
-    } else {
-      document.getElementById("pinErr").innerText = "PIN non corretto.";
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    sintesi: { type: "STRING" },
+    contesto_estratto: { type: "STRING" },
+    trappole: { type: "ARRAY", items: { type: "OBJECT", properties: { titolo: { type: "STRING" }, spiegazione: { type: "STRING" }, gravita: { type: "STRING" } }, required: ["titolo", "spiegazione", "gravita"] } },
+    confronto_regolamento: { type: "ARRAY", items: { type: "OBJECT", properties: { clausola: { type: "STRING" }, esito: { type: "STRING" }, dettaglio: { type: "STRING" } }, required: ["clausola", "esito", "dettaglio"] } },
+    verifica_legge: { type: "ARRAY", items: { type: "OBJECT", properties: { norma: { type: "STRING" }, esito: { type: "STRING" }, dettaglio: { type: "STRING" } }, required: ["norma", "esito", "dettaglio"] } },
+    scadenze: { type: "ARRAY", items: { type: "OBJECT", properties: { azione: { type: "STRING" }, data_iso: { type: "STRING" }, dettaglio: { type: "STRING" } }, required: ["azione", "data_iso", "dettaglio"] } },
+    contromossa: { type: "OBJECT", properties: { oggetto_pec: { type: "STRING" }, testo_bozza: { type: "STRING" } }, required: ["oggetto_pec", "testo_bozza"] },
+    pii_per_pagina: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          pagina: { type: "INTEGER" },
+          boxes: { type: "ARRAY", items: { type: "ARRAY", items: { type: "INTEGER" } } }
+        },
+        required: ["pagina", "boxes"]
+      }
     }
-  }
+  },
+  required: ["sintesi", "contesto_estratto", "trappole", "confronto_regolamento", "verifica_legge", "scadenze", "contromossa", "pii_per_pagina"]
+};
 
-  function getTodayItalian() {
-    return new Date().toLocaleDateString("it-IT", { weekday: "short", day: "2-digit", month: "long", year: "numeric" });
-  }
-  document.getElementById("todayLabel").innerText = getTodayItalian();
+let pagesQueue = [];
+let regolamentoQueue = [];
+let currentReport = null;
+let redactedCanvases = [];
 
-  function openDb() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = e => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains("regolamento")) db.createObjectStore("regolamento", { keyPath: "id" });
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
+window.onload = async () => {
+  const k = localStorage.getItem("radar_gemini_key");
+  if (k) document.getElementById("apiKeyInput").value = k;
+  else document.getElementById("apiBox").style.display = "block";
+  updateArchiveBadge();
+  await radarRestoreQueue();
+  await radarRestoreRegolamento();
+};
 
-  async function loadRegData() {
-    const s = JSON.parse(localStorage.getItem(REG_SETTINGS_KEY) || '{"enabled":true,"notes":""}');
-    document.getElementById("useRegToggle").checked = s.enabled !== false;
-    document.getElementById("regCustomNotes").value = s.notes || "";
-    const db = await openDb();
-    const req = db.transaction("regolamento", "readonly").objectStore("regolamento").getAll();
-    req.onsuccess = () => { regFiles = req.result || []; renderRegFiles(); };
-  }
+function toggleApiBox() {
+  const b = document.getElementById("apiBox");
+  b.style.display = b.style.display === "block" ? "none" : "block";
+}
 
-  function saveRegSettings() {
-    localStorage.setItem(REG_SETTINGS_KEY, JSON.stringify({
-      enabled: document.getElementById("useRegToggle").checked,
-      notes: document.getElementById("regCustomNotes").value
-    }));
-  }
+function saveApiKey() {
+  const v = document.getElementById("apiKeyInput").value.trim();
+  if (!v) return showError("Inserisci una Gemini API Key valida.");
+  localStorage.setItem("radar_gemini_key", v);
+  document.getElementById("apiBox").style.display = "none";
+  hideError();
+  setStatus("✓ Chiave API salvata correttamente.");
+}
 
-  function renderRegFiles() {
-    document.getElementById("regCountBadge").innerText = regFiles.length + (regFiles.length === 1 ? " file salvato" : " file salvati");
-    document.getElementById("regFilesList").innerHTML = regFiles.map(f => `<div class="reg-item"><span>📘 ${esc(f.name)}</span><button class="reg-del" onclick="delReg('${f.id}')">Rimuovi</button></div>`).join("");
-  }
+function setStatus(msg) { document.getElementById("statusBar").innerText = msg; }
+function showError(msg) { const el = document.getElementById("errorMsg"); el.innerText = msg; el.style.display = "block"; }
+function hideError() { document.getElementById("errorMsg").style.display = "none"; }
 
-  async function handleRegFiles(files) {
-    if (!files || !files.length) return;
-    const db = await openDb();
-    for (const f of files) {
-      const data = await toB64(f);
-      await new Promise(r => {
-        const tx = db.transaction("regolamento", "readwrite");
-        tx.objectStore("regolamento").put({ id: "reg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: f.name, mimeType: f.type || "application/pdf", data });
-        tx.oncomplete = r;
+const RADAR_DB_NAME = "radar_condominio_db";
+const RADAR_DB_VERSION = 1;
+let radarDbPromise = null;
+let radarPendingKeys = new Set();
+let radarPendingWaiters = [];
+
+async function radarWaitForPending() {
+  while (radarPendingKeys.size) {
+    await new Promise(resolve => radarPendingWaiters.push(resolve));
+  }
+}
+
+function radarOpenDB() {
+  if (radarDbPromise) return radarDbPromise;
+  radarDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(RADAR_DB_NAME, RADAR_DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("pages")) db.createObjectStore("pages", { keyPath: "key" });
+      if (!db.objectStoreNames.contains("regolamento")) db.createObjectStore("regolamento", { keyPath: "key" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("IndexedDB non disponibile"));
+  });
+  return radarDbPromise;
+}
+
+function radarPageKey(file) {
+  return [file.name || "documento", file.size, file.lastModified || 0, file.type || ""].join("|");
+}
+
+async function radarStorePut(storeName, page) {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    const stored = { ...page };
+    delete stored.previewUrl;
+    tx.objectStore(storeName).put(stored);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Salvataggio non riuscito"));
+  });
+}
+
+async function radarStoreGetAll(storeName) {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(storeName, "readonly").objectStore(storeName).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error || new Error("Lettura archivio non riuscita"));
+  });
+}
+
+async function radarStoreClear(storeName) {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).clear();
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Pulizia non riuscita"));
+  });
+}
+
+async function radarDbDelete(key) {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("pages", "readwrite");
+    tx.objectStore("pages").delete(key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Rimozione pagina non riuscita"));
+  });
+}
+
+async function radarRestoreQueue() {
+  try {
+    const saved = await radarStoreGetAll("pages");
+    if (saved.length) {
+      const existing = new Set(pagesQueue.map(p => p.key));
+      saved.filter(p => p.isImage).sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0)).forEach(p => {
+        if (!existing.has(p.key)) {
+          if (!p.previewUrl) p.previewUrl = "data:" + p.mimeType + ";base64," + p.base64;
+          pagesQueue.push(p);
+        }
       });
     }
-    await loadRegData();
-  }
-
-  async function delReg(id) {
-    const db = await openDb();
-    await new Promise(r => {
-      const tx = db.transaction("regolamento", "readwrite");
-      tx.objectStore("regolamento").delete(id);
-      tx.oncomplete = r;
-    });
-    await loadRegData();
-  }
-
-  async function handleDocFiles(files) {
-    if (!files || !files.length) return;
-    for (const f of files) {
-      docQueue.push({ name: f.name, mimeType: f.type || "image/jpeg", data: await toB64(f) });
-    }
     renderQueue();
-  }
+  } catch (e) {}
+}
 
-  function removeDoc(i) { docQueue.splice(i, 1); renderQueue(); }
+async function radarRestoreRegolamento() {
+  try {
+    const saved = await radarStoreGetAll("regolamento");
+    regolamentoQueue = saved.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+    updateRegolamentoUI();
+  } catch (e) {}
+}
 
-  function renderQueue() {
-    const box = document.getElementById("queueGrid");
-    const btn = document.getElementById("analyzeBtn");
-    if (!docQueue.length) {
-      box.innerHTML = `<div class="queue-empty">Nessuna pagina inserita. Scatta una foto o carica un PDF.</div>`;
-      btn.disabled = true; return;
-    }
-    btn.disabled = false;
-    box.innerHTML = docQueue.map((d, i) => `<div class="q-chip"><span>${d.mimeType.includes("pdf") ? "📄" : "🖼️"} ${esc(d.name)}</span><button onclick="removeDoc(${i})">×</button></div>`).join("");
-  }
+function updateRegolamentoUI() {
+  const n = regolamentoQueue.length;
+  document.getElementById("regCount").innerText = n;
+  document.getElementById("clearRegBtn").style.display = n > 0 ? "inline-block" : "none";
+}
 
-  function toB64(f) {
-    return new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = () => res(r.result.split(",")[1]);
-      r.onerror = rej;
-      r.readAsDataURL(f);
-    });
-  }
+async function clearRegolamento() {
+  regolamentoQueue = [];
+  await radarStoreClear("regolamento");
+  updateRegolamentoUI();
+  setStatus("Regolamento Condominiale rimosso dalla memoria.");
+}
 
-  function showView(id) {
-    ["homeView", "loadingView", "dashView"].forEach(v => document.getElementById(v).style.display = (v === id) ? "block" : "none");
-    window.scrollTo(0, 0);
-  }
-
-  function renderDocViewer(pages) {
-    const card = document.getElementById("docViewerCard");
-    const tabs = document.getElementById("docPageTabs");
-    if (!pages || !pages.length) { card.style.display = "none"; return; }
-    card.style.display = "block";
-    tabs.innerHTML = pages.length > 1 ? pages.map((_, idx) => `<button type="button" class="page-tab" onclick="selectDocPage(${idx})">Pag. ${idx + 1}</button>`).join("") : "";
-    showDocPage(pages, 0);
-  }
-
-  function selectDocPage(idx) {
-    const pages = (currentReport && currentReport.pages) ? currentReport.pages : docQueue;
-    showDocPage(pages, idx);
-  }
-
-  function showDocPage(pages, idx) {
-    const wrap = document.getElementById("docPreviewWrap");
-    const item = pages[idx];
-    if (!item) return;
-    wrap.innerHTML = item.mimeType.includes("pdf")
-      ? `<iframe src="data:application/pdf;base64,${item.data}"></iframe>`
-      : `<img src="data:${item.mimeType};base64,${item.data}" alt="Documento">`;
-  }
-
-  function toggleObscure() {
-    isObscured = !isObscured;
-    const btn = document.getElementById("blurToggleBtn");
-    const wrap = document.getElementById("docPreviewWrap");
-    btn.classList.toggle("active", isObscured);
-    btn.innerText = isObscured ? "👁️ Mostra documento" : "🙈 Oscura dati";
-    let shield = document.getElementById("obscureShield");
-    if (isObscured) {
-      if (!shield) {
-        shield = document.createElement("div");
-        shield.id = "obscureShield";
-        shield.style.cssText = "position:absolute;inset:0;z-index:30;background:rgba(12,27,58,.94);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900;letter-spacing:.08em";
-        shield.innerText = "🔒 DATI SENSIBILI OSCURATI";
-        wrap.appendChild(shield);
-      }
-    } else if (shield) {
-      shield.remove();
-    }
-  }
-
-  function resetToHome() {
-    docQueue = [];
-    currentReport = null;
-    chatHistory = [];
-    isObscured = false;
-    const shield = document.getElementById("obscureShield");
-    if (shield) shield.remove();
-    renderQueue();
-    showView("homeView");
-  }
-  // === BLOCCO 4: ANALISI GEMINI E VERIFICA GIURIDICA ===
-
-  function showErr(msg) {
-    const b = document.getElementById("errBox");
-    if (!b) return;
-    b.innerText = msg;
-    b.style.display = msg ? "block" : "none";
-  }
-
-  async function callGemini(parts, useJson = false, useSearch = false) {
-    if (!API_KEY) {
-      document.getElementById("apiModal").style.display = "flex";
-      throw new Error("Inserisci prima la tua Gemini API Key nelle impostazioni (⚙️).");
-    }
-    const models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
-    let lastErr = "Errore nella chiamata a Gemini.";
-
-    for (const model of models) {
-      const url = `${GEMINI_BASE}${model}:generateContent?key=${encodeURIComponent(API_KEY)}`;
-      const body = { contents: [{ role: "user", parts }] };
-      if (useJson) body.generationConfig = { responseMimeType: "application/json" };
-      if (useSearch) body.tools = [{ googleSearch: {} }];
-
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (res.ok) {
-        const candidate = data.candidates?.[0] || {};
-        const text = candidate.content?.parts?.map(p => p.text || "").join("") || "";
-        const chunks = candidate.groundingMetadata?.groundingChunks || [];
-        return { text, chunks };
-      }
-      lastErr = data.error?.message || lastErr;
-    }
-    throw new Error(lastErr);
-  }
-
-  async function startAnalysis() {
-    if (!docQueue.length) return;
-    showErr("");
-    showView("loadingView");
+async function handleRegolamentoFiles(input) {
+  const files = Array.from((input && input.files) || []);
+  if (!files.length) return;
+  hideError();
+  setStatus("Salvataggio Regolamento Condominiale in memoria permanente...");
+  for (const f of files) {
+    const key = "REG|" + radarPageKey(f);
     try {
-      const useReg = document.getElementById("useRegToggle").checked;
-      const customNotes = document.getElementById("regCustomNotes").value.trim();
-
-      let prompt = `Sei un esperto revisore condominiale e giurista immobiliare italiano. Oggi è ${getTodayItalian()}.
-Analizza con estremo rigore i documenti condominiali allegati (verbali di assemblea, convocazioni, rendiconti consuntivi/preventivi, riparti spese, solleciti o comunicazioni dell'amministratore).
-Verifica quorum ex art. 1136 c.c., preavviso convocazione (art. 66 disp. att. c.c.), fondo speciale lavori (art. 1135 c.c.), riparto spese (artt. 1123-1126 c.c.), scadenza 30 giorni per impugnare (art. 1137 c.c.) e il Regolamento condominiale se allegato.
-
-Restituisci ESCLUSIVAMENTE un oggetto JSON valido con questa esatta struttura:
-{
-  "livello": "CRITICO | ATTENZIONE | REGOLARE",
-  "titolo": "Titolo chiaro dell'atto (es. Verbale Assemblea Ordinaria del 15/10/2026)",
-  "sintesi": "Sintesi esecutiva chiara in 3-4 righe con importi chiave, esito del controllo e consigli immediati.",
-  "kpiCriticita": "Numero vizi/anomalie rilevate (es. '3 vizi' o '0 vizi')",
-  "kpiImporto": "Importo principale o saldo rilevato (es. '€ 1.450,00' o 'Non ind.')",
-  "kpiScadenza": "Termine principale o residuo (es. '30 giorni' o '24/11/2026')",
-  "kpiNorma": "Articolo chiave (es. 'Art. 1136 c.c.' o 'Art. 66 disp. att.')",
-  "anomalie": ["Elenco dettagliato di vizi, errori di calcolo, quorum mancanti o spese non dovute"],
-  "regolamento": ["Confronto puntuale con il Regolamento Condominiale e tabelle millesimali (o indicazione se non allegato)"],
-  "legge": ["Riferimenti precisi agli articoli del Codice Civile, Disp. Att. c.c. e orientamenti della Cassazione applicabili"],
-  "scadenze": ["Scadenze perentorie rilevate (es. termine 30 giorni ex art. 1137 c.c. dalla data del verbale/comunicazione, scadenze rate)"],
-  "dataAttoISO": "YYYY-MM-DD (data dell'atto o scadenza principale rilevata per il promemoria, altrimenti oggi)",
-  "pecOggetto": "Oggetto formale pronto per PEC all'amministratore",
-  "pecTesto": "Testo completo, formale e giuridicamente motivato di diffida / richiesta chiarimenti / istanza di annullamento in autotutela da inviare via PEC o Raccomandata A/R all'amministratore."
-}`;
-
-      if (useReg && customNotes) {
-        prompt += `\n\nClausole e regole specifiche del Condominio indicate dall'utente:\n${customNotes}`;
+      const isPdf = (f.type || "").toLowerCase() === "application/pdf" || /\.pdf$/i.test(f.name || "");
+      if (isPdf) {
+        await convertPdfToTarget(f, key, regolamentoQueue, "regolamento", updateRegolamentoUI);
+      } else {
+        const processed = await processImageSafe(f);
+        const page = {
+          key, sourceKey: key, name: f.name || "Regolamento",
+          mimeType: processed.mimeType, base64: processed.base64,
+          isImage: true, addedAt: Date.now()
+        };
+        regolamentoQueue.push(page);
+        await radarStorePut("regolamento", page);
+        updateRegolamentoUI();
       }
-
-      const parts = [{ text: prompt }];
-      if (useReg && regFiles.length) {
-        parts.push({ text: "--- REGOLAMENTO CONDOMINIALE E TABELLE MILLESIMALI ---" });
-        regFiles.forEach(rf => parts.push({ inlineData: { mimeType: rf.mimeType, data: rf.data } }));
-      }
-      parts.push({ text: "--- ATTO CONDOMINIALE DA ANALIZZARE ---" });
-      docQueue.forEach(d => parts.push({ inlineData: { mimeType: d.mimeType, data: d.data } }));
-
-      const { text } = await callGemini(parts, true, false);
-      const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
-
-      currentReport = {
-        id: "rep_" + Date.now(),
-        createdAt: getTodayItalian(),
-        data: parsed,
-        pages: [...docQueue],
-        legalCheck: null
-      };
-
-      chatHistory = [];
-      saveReportToArchive(currentReport);
-      renderDashboard(currentReport);
-      showView("dashView");
     } catch (err) {
-      showView("homeView");
-      showErr("Errore analisi: " + err.message);
+      showError("Errore Regolamento (" + (f.name || "file") + "): " + err.message);
     }
   }
+  if (input) input.value = "";
+  setStatus("✓ Regolamento salvato (" + regolamentoQueue.length + " pagine permanenti).");
+}
 
-  async function runLegalVerification() {
-    if (!currentReport) return;
-    const btn = document.getElementById("legalBtn");
-    const badge = document.getElementById("legalBadge");
-    const txt = document.getElementById("legalText");
-    const srcList = document.getElementById("legalSources");
-
-    btn.disabled = true;
-    btn.innerText = "⏳ Ricerca su Normattiva e Cassazione...";
-    badge.innerText = "RICERCA IN CORSO";
-
+async function radarEnqueueFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  hideError();
+  setStatus("Acquisizione di " + files.length + " file...");
+  for (const f of files) {
+    const key = radarPageKey(f);
+    if (pagesQueue.some(p => p.sourceKey === key || p.key === key) || radarPendingKeys.has(key)) continue;
+    radarPendingKeys.add(key);
     try {
-      const d = currentReport.data;
-      const q = `Verifica su Normattiva, Gazzetta Ufficiale e giurisprudenza recente della Corte di Cassazione le norme del Codice Civile italiano applicabili a questo caso condominiale (oggi è ${getTodayItalian()}):
-Titolo: ${d.titolo}
-Criticità rilevate: ${(d.anomalie || []).join("; ")}
-Norme citate: ${(d.legge || []).join("; ")}
-Fornisci un riscontro sintetico, aggiornato e autorevole con gli estremi delle sentenze o articoli rilevanti.`;
-
-      const { text, chunks } = await callGemini([{ text: q }], false, true);
-      badge.innerText = "VERIFICATO ✓";
-      txt.innerText = text;
-
-      const links = chunks
-        .filter(c => c.web && c.web.uri)
-        .map(c => `<li><a href="${esc(c.web.uri)}" target="_blank" rel="noopener">🔗 ${esc(c.web.title || c.web.uri)}</a></li>`);
-      srcList.innerHTML = links.length ? links.join("") : "";
-
-      currentReport.legalCheck = { text, linksHtml: srcList.innerHTML };
+      const isPdf = (f.type || "").toLowerCase() === "application/pdf" || /\.pdf$/i.test(f.name || "");
+      const isImg = (f.type || "").startsWith("image/") || /\.(jpg|jpeg|png|webp|heic|heif)$/i.test(f.name || "");
+      if (isPdf) {
+        await convertPdfToTarget(f, key, pagesQueue, "pages", renderQueue);
+      } else if (isImg) {
+        const processed = await processImageSafe(f);
+        const page = {
+          key, sourceKey: key, name: f.name || ("Pagina_" + (pagesQueue.length + 1)),
+          mimeType: processed.mimeType, base64: processed.base64,
+          previewUrl: processed.previewUrl, isImage: true, addedAt: Date.now()
+        };
+        pagesQueue.push(page);
+        try { await radarStorePut("pages", page); } catch (e) {}
+        renderQueue();
+      } else {
+        throw new Error("Formato non supportato. Usa JPG, PNG, WEBP o PDF.");
+      }
     } catch (err) {
-      badge.innerText = "ERRORE";
-      txt.innerText = "Impossibile completare la ricerca online: " + err.message;
+      showError("Errore lettura " + (f.name || "file") + ": " + err.message);
     } finally {
-      btn.disabled = false;
-      btn.innerText = "⚖️ AGGIORNA VERIFICA GIURIDICA";
+      radarPendingKeys.delete(key);
+      if (!radarPendingKeys.size) radarPendingWaiters.splice(0).forEach(resolve => resolve());
     }
   }
-  // === BLOCCO 5: DASHBOARD, KPI, PEC, .ICS, CHAT E ARCHIVIO ===
+  setStatus("✓ Coda: " + pagesQueue.length + " pagine. Premi AVVIA ANALISI CONDOMINIALE.");
+}
 
-  function renderList(id, arr, fallback) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.innerHTML = (arr && arr.length)
-      ? arr.map(item => `<li>${esc(item)}</li>`).join("")
-      : `<li>${esc(fallback)}</li>`;
-  }
-
-  function renderDashboard(rep) {
-    const d = rep.data;
-    renderDocViewer(rep.pages);
-
-    const liv = (d.livello || "ATTENZIONE").toUpperCase();
-    document.getElementById("resLivello").innerText =
-      liv === "CRITICO" ? "🚨 ESITO: CRITICITÀ RILEVATE" :
-      liv === "REGOLARE" ? "✅ ESITO: ATTO REGOLARE" : "⚠️ ESITO: DA VERIFICARE";
-
-    document.getElementById("resTitolo").innerText = d.titolo || "Documento Condominiale";
-    document.getElementById("resSintesi").innerText = d.sintesi || "";
-
-        const anomCount = (d.anomalie && d.anomalie.length) ? d.anomalie.length : 0;
-    if (document.getElementById("kpiAnomalie")) document.getElementById("kpiAnomalie").innerText = anomCount;
-    if (document.getElementById("kpiTermine")) document.getElementById("kpiTermine").innerText = d.kpiScadenza || "30 gg";
-    if (document.getElementById("kpiImporto")) document.getElementById("kpiImporto").innerText = d.kpiImporto || "N/D";
-    if (document.getElementById("kpiQuorum")) document.getElementById("kpiQuorum").innerText = (liv === "CRITICO") ? "Irregolare" : (liv === "REGOLARE") ? "Valido" : "Da verificare";
-
-
-    renderList("resAnomalie", d.anomalie, "Nessuna anomalia o vizio evidente rilevato.");
-    renderList("resRegolamento", d.regolamento, "Nessun contrasto rilevato (carica il Regolamento in Home per un confronto puntuale).");
-    renderList("resLegge", d.legge, "Conforme alle disposizioni generali degli artt. 1117–1139 c.c.");
-    renderList("resScadenze", d.scadenze, "Ricorda il termine perentorio di 30 giorni ex art. 1137 c.c. per impugnare eventuali delibere annullabili.");
-
-    document.getElementById("resPecOggetto").innerText = "Oggetto: " + (d.pecOggetto || "Richiesta chiarimenti e verifica riparto / delibera condominiale");
-    document.getElementById("resPecTesto").innerText = d.pecTesto || "";
-
-    if (rep.legalCheck) {
-      document.getElementById("legalBadge").innerText = "VERIFICATO ✓";
-      document.getElementById("legalText").innerText = rep.legalCheck.text;
-      document.getElementById("legalSources").innerHTML = rep.legalCheck.linksHtml || "";
-    } else {
-      document.getElementById("legalBadge").innerText = "IN ATTESA";
-      document.getElementById("legalText").innerText = "";
-      document.getElementById("legalSources").innerHTML = "";
-    }
-
-    document.getElementById("chatLog").innerHTML = `<div class="c-msg c-a">Analisi completata! Chiedimi pure chiarimenti su quorum, millesimi, spese tra proprietario e inquilino o come personalizzare la PEC.</div>`;
-  }
-
-  function copyPec() {
-    const ogg = document.getElementById("resPecOggetto").innerText;
-    const txt = document.getElementById("resPecTesto").innerText;
-    navigator.clipboard.writeText(ogg + "\n\n" + txt).then(() => {
-      alert("Testo della PEC copiato negli appunti!");
-    });
-  }
-
-  function downloadIcs() {
-    const d = currentReport?.data || {};
-    const baseDate = (d.dataAttoISO && /^\d{4}-\d{2}-\d{2}$/.test(d.dataAttoISO))
-      ? new Date(d.dataAttoISO + "T09:00:00")
-      : new Date();
-    baseDate.setDate(baseDate.getDate() + 30);
-    const pad = n => String(n).padStart(2, "0");
-    const dtStr = `${baseDate.getFullYear()}${pad(baseDate.getMonth() + 1)}${pad(baseDate.getDate())}T090000`;
-
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//RADAR-CONDOMINIO//IT",
-      "BEGIN:VEVENT",
-      `UID:radar-cond-${Date.now()}@radar`,
-      `DTSTAMP:${dtStr}`,
-      `DTSTART:${dtStr}`,
-      `DTEND:${dtStr}`,
-      `SUMMARY:Scadenza 30 gg Impugnazione Delibera - ${d.titolo || "Condominio"}`,
-      `DESCRIPTION:Termine perentorio art. 1137 c.c. / mediazione civile. Verifica su RADAR-CONDOMINIO.`,
-      "END:VEVENT",
-      "END:VCALENDAR"
-    ].join("\r\n");
-
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "scadenza_30gg_condominio.ics";
-    a.click();
-  }
-
-  async function sendChat() {
-    const inp = document.getElementById("chatInput");
-    const log = document.getElementById("chatLog");
-    const q = inp.value.trim();
-    if (!q) return;
-
-    inp.value = "";
-    log.innerHTML += `<div class="c-msg c-u">${esc(q)}</div>`;
-    const loadId = "c_" + Date.now();
-    log.innerHTML += `<div class="c-msg c-a" id="${loadId}">Sto verificando...</div>`;
-    log.scrollTop = log.scrollHeight;
-
-    try {
-      const prompt = `Sei l'assistente giuridico-contabile di RADAR-CONDOMINIO. Rispondi in italiano chiaro, pratico e sintetico alla domanda dell'utente basandoti sul report e sui documenti allegati.
-Report: ${JSON.stringify(currentReport?.data || {})}
-Storico recente: ${JSON.stringify(chatHistory.slice(-6))}
-Domanda: ${q}`;
-
-      const parts = [{ text: prompt }];
-      if (currentReport && currentReport.pages) {
-        currentReport.pages.forEach(p => parts.push({ inlineData: { mimeType: p.mimeType, data: p.data } }));
+async function convertPdfToTarget(file, sourceKey, targetArray, storeName, uiCallback) {
+  if (!window.pdfjsLib) throw new Error("Lettore PDF non caricato.");
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+  const buffer = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+  const total = Math.min(pdf.numPages, 40);
+  try {
+    for (let pageNumber = 1; pageNumber <= total; pageNumber++) {
+      setStatus("Conversione PDF: pagina " + pageNumber + " di " + total + "...");
+      const page = await pdf.getPage(pageNumber);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const scale = Math.min(1.7, 1600 / Math.max(baseViewport.width, baseViewport.height));
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.ceil(viewport.width));
+      canvas.height = Math.max(1, Math.ceil(viewport.height));
+      const context = canvas.getContext("2d", { alpha: false });
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: context, viewport }).promise;
+      const previewUrl = canvas.toDataURL("image/jpeg", 0.86);
+      const pageKey = sourceKey + "|pdfpage|" + pageNumber;
+      if (!targetArray.some(p => p.key === pageKey)) {
+        const item = {
+          key: pageKey, sourceKey, name: (file.name || "Documento.pdf") + " · pag. " + pageNumber,
+          mimeType: "image/jpeg", base64: previewUrl.split(",")[1],
+          previewUrl, isImage: true, addedAt: Date.now() + pageNumber
+        };
+        targetArray.push(item);
+        try { await radarStorePut(storeName, item); } catch (e) {}
+        uiCallback();
       }
-
-      const { text } = await callGemini(parts, false, false);
-      chatHistory.push({ q, a: text });
-      document.getElementById(loadId).innerHTML = esc(text).replace(/\n/g, "<br>");
-      log.scrollTop = log.scrollHeight;
-    } catch (err) {
-      document.getElementById(loadId).innerText = "Errore: " + err.message;
+      page.cleanup();
     }
+  } finally {
+    await pdf.destroy();
+  }
+}
+
+async function handleFiles(input) {
+  await radarEnqueueFiles(input && input.files);
+  if (input) input.value = "";
+}
+
+function processImageSafe(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Impossibile leggere la foto."));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Formato immagine non leggibile."));
+      img.onload = () => {
+        const maxDim = 1600;
+        let w = img.naturalWidth, h = img.naturalHeight;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const compressedUrl = canvas.toDataURL("image/jpeg", 0.85);
+        resolve({ mimeType: "image/jpeg", base64: compressedUrl.split(",")[1], previewUrl: compressedUrl });
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderQueue() {
+  const n = pagesQueue.length;
+  document.getElementById("queueTitle").innerText = `📋 Pagine acquisite: ${n}`;
+  document.getElementById("btnCount").innerText = n;
+  document.getElementById("clearQueueBtn").style.display = n > 0 ? "inline-block" : "none";
+  const grid = document.getElementById("thumbsGrid");
+  if (n === 0) {
+    grid.innerHTML = `<span style="font-size:12px;color:#047857;">Nessuna pagina ancora inserita. Scatta una foto o carica un PDF.</span>`;
+    return;
+  }
+  grid.innerHTML = pagesQueue.map((p, idx) => `
+    <div class="thumb-item">
+      <img src="${p.previewUrl}" alt="Anteprima pagina ${idx + 1}" loading="lazy">
+      <div class="thumb-badge">Pag. ${idx + 1}</div>
+      <button class="thumb-del" onclick="removePage(${idx})">✕</button>
+    </div>
+  `).join("");
+}
+
+async function removePage(idx) {
+  const removed = pagesQueue.splice(idx, 1)[0];
+  if (removed && removed.key) { try { await radarDbDelete(removed.key); } catch (e) {} }
+  renderQueue();
+  setStatus("Pagina rimossa. Restano " + pagesQueue.length + " pagine.");
+}
+
+async function clearQueue() {
+  pagesQueue = [];
+  try { await radarStoreClear("pages"); } catch (e) {}
+  renderQueue();
+  setStatus("Coda svuotata.");
+}
+
+async function startAnalysis() {
+  hideError();
+  await radarEnqueueFiles(document.getElementById("cameraInput")?.files);
+  await radarEnqueueFiles(document.getElementById("docInput")?.files);
+  await radarWaitForPending();
+
+  renderQueue();
+  if (pagesQueue.length === 0) {
+    showError("⚠️ Nessuna pagina acquisita. Seleziona o scatta almeno una pagina dell'atto.");
+    return;
   }
 
-  function saveReportToArchive(rep) {
+  const apiKey = localStorage.getItem("radar_gemini_key");
+  if (!apiKey) {
+    document.getElementById("apiBox").style.display = "block";
+    showError("⚠️ Inserisci prima la tua Gemini API Key.");
+    return;
+  }
+
+  const includeReg = document.getElementById("useRegolamentoChk")?.checked && regolamentoQueue.length > 0;
+  showView("loaderView");
+  document.getElementById("loaderTitle").innerText = `Analisi di ${pagesQueue.length} pag.` + (includeReg ? ` + ${regolamentoQueue.length} pag. Regolamento...` : "...");
+
+  try {
+    const parts = [{ text: `Analizza questo atto condominiale composto da ${pagesQueue.length} pagine nell'ordine fornito.` }];
+    pagesQueue.forEach(p => parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } }));
+
+    if (includeReg) {
+      parts.push({ text: `RIFERIMENTO PERMANENTE — REGOLAMENTO CONDOMINIALE E TABELLE MILLESIMALI (${regolamentoQueue.length} pagine): verifica eventuali violazioni o deroghe rispetto a queste pagine, ma NON includerle in pii_per_pagina.` });
+      regolamentoQueue.forEach(r => parts.push({ inlineData: { mimeType: r.mimeType, data: r.base64 } }));
+    }
+
+    const payload = {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: { responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, temperature: 0.2 }
+    };
+
+    const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+    let resultJson = null;
+    let lastErr = "";
+
+    for (const m of models) {
+      try {
+        document.getElementById("loaderSub").innerText = `Controllo quorum, millesimi, Codice Civile e privacy (${m})...`;
+        const res = await fetch(`https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          lastErr = data.error?.message || ("Errore HTTP " + res.status);
+          continue;
+        }
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Risposta Gemini vuota.");
+        resultJson = JSON.parse(text);
+        break;
+      } catch (e) { lastErr = e.message; }
+    }
+
+    if (!resultJson) throw new Error(lastErr || "Nessuna risposta dal modello AI.");
+
+    currentReport = {
+      id: Date.now(),
+      date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      pagesCount: pagesQueue.length,
+      data: resultJson,
+      chat: []
+    };
+
+    saveReportToArchive(currentReport);
+    await renderDashboard(currentReport, pagesQueue);
+    showView("dashView");
+
+    await radarStoreClear("pages");
+    pagesQueue = [];
+    renderQueue();
+  } catch (err) {
+    showView("homeView");
+    showError("❌ Errore analisi: " + err.message);
+  }
+}
+
+async function renderDashboard(report, queueSnapshot) {
+  const data = report.data;
+  const kpi = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+  kpi("kpiRisks", (data.trappole || []).length);
+  kpi("kpiLaws", (data.verifica_legge || []).length);
+  kpi("kpiDates", (data.scadenze || []).length);
+  document.getElementById("resSintesi").innerText = data.sintesi;
+
+  document.getElementById("resTrappole").innerHTML = (data.trappole || []).length
+    ? data.trappole.map(t => `<li><span class="tag tag-${t.gravita === 'alta' ? 'alta' : 'media'}">${t.gravita}</span><strong>${t.titolo}:</strong> ${t.spiegazione}</li>`).join("")
+    : "<li>Nessun vizio evidente rilevato nell'atto.</li>";
+
+  document.getElementById("resRegolamento").innerHTML = (data.confronto_regolamento || []).length
+    ? data.confronto_regolamento.map(r => `<li><span class="tag ${r.esito === 'conforme' ? 'tag-ok' : (r.esito === 'violazione' ? 'tag-alta' : 'tag-media')}">${r.esito}</span><strong>${r.clausola}:</strong> ${r.dettaglio}</li>`).join("")
+    : "<li>Nessun Regolamento Condominiale caricato o applicabile.</li>";
+
+  document.getElementById("resLegge").innerHTML = (data.verifica_legge || []).map(l =>
+    `<li><span class="tag ${l.esito === 'regolare' ? 'tag-ok' : 'tag-alta'}">${l.esito}</span><strong>${l.norma}:</strong> ${l.dettaglio}</li>`
+  ).join("");
+
+  const scadList = document.getElementById("resScadenze");
+  const icsDiv = document.getElementById("icsButtons");
+  icsDiv.innerHTML = "";
+  if ((data.scadenze || []).length) {
+    scadList.innerHTML = data.scadenze.map(s => `<li><strong>${s.data_iso}</strong> — ${s.azione}: ${s.dettaglio}</li>`).join("");
+    data.scadenze.forEach(s => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s.data_iso)) {
+        const b = document.createElement("button");
+        b.className = "btn btn-secondary btn-small";
+        b.innerText = `📅 Salva promemoria (${s.data_iso})`;
+        b.onclick = () => downloadICS(s.azione, s.data_iso, s.dettaglio);
+        icsDiv.appendChild(b);
+      }
+    });
+  } else {
+    scadList.innerHTML = "<li>Nessuna scadenza perentoria rilevata.</li>";
+  }
+
+  const gallery = document.getElementById("gdprGallery");
+  const btnPdf = document.getElementById("btnPdfGdpr");
+  const gdprInfo = document.getElementById("gdprInfo");
+  gallery.innerHTML = "";
+  redactedCanvases = [];
+
+  const imgPages = (queueSnapshot || []).filter(p => p.isImage);
+  let totalBoxes = 0;
+
+  for (let i = 0; i < imgPages.length; i++) {
+    const pagePii = (data.pii_per_pagina || []).find(x => x.pagina === i + 1) || (data.pii_per_pagina || [])[i] || { boxes: [] };
+    const boxes = Array.isArray(pagePii.boxes) ? pagePii.boxes : [];
+    totalBoxes += boxes.length;
     try {
-      const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
-      const light = { id: rep.id, createdAt: rep.createdAt, data: rep.data, pages: [] };
-      list.unshift(light);
-      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(list.slice(0, 20)));
-      renderArchive();
+      const canvas = await buildRedactedCanvas(imgPages[i].previewUrl, boxes);
+      redactedCanvases.push(canvas);
+      const lbl = document.createElement("div");
+      lbl.style.cssText = "font-size:11px;font-weight:700;margin-top:8px;color:#334155;";
+      lbl.innerText = `Pagina ${i + 1} (${boxes.length} dati oscurati)`;
+      gallery.appendChild(lbl);
+      gallery.appendChild(canvas);
     } catch (e) {}
   }
 
-  function renderArchive() {
-    const listEl = document.getElementById("archiveList");
-    const countEl = document.getElementById("archCount");
-    const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
-    if (countEl) countEl.innerText = list.length;
-    if (!listEl) return;
-    if (!list.length) {
-      listEl.innerHTML = `<div style="font-size:12px;color:#64748b;text-align:center;padding:16px">Nessuna analisi salvata in archivio.</div>`;
-      return;
+  gdprInfo.innerText = imgPages.length
+    ? `Oscurati ${totalBoxes} campi personali su ${imgPages.length} pagine.`
+    : "Referto caricato dall'archivio: le immagini originali non sono più in memoria.";
+  btnPdf.style.display = redactedCanvases.length > 0 ? "flex" : "none";
+
+  document.getElementById("resPecOggetto").innerText = "Oggetto: " + data.contromossa.oggetto_pec;
+  document.getElementById("resPecTesto").innerText = data.contromossa.testo_bozza;
+  renderChatLog();
+}
+function buildRedactedCanvas(imgSrc, boxes) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error("Impossibile aprire l'immagine."));
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      ctx.fillStyle = "#000000";
+      (Array.isArray(boxes) ? boxes : []).forEach(b => {
+        if (!Array.isArray(b) || b.length !== 4) return;
+        let [ymin, xmin, ymax, xmax] = b.map(Number);
+        if (![ymin, xmin, ymax, xmax].every(Number.isFinite)) return;
+        ymin = Math.max(0, Math.min(1000, ymin));
+        xmin = Math.max(0, Math.min(1000, xmin));
+        ymax = Math.max(0, Math.min(1000, ymax));
+        xmax = Math.max(0, Math.min(1000, xmax));
+        if (ymax <= ymin || xmax <= xmin) return;
+        const x1 = Math.max(0, Math.floor((xmin / 1000) * img.naturalWidth - 6));
+        const y1 = Math.max(0, Math.floor((ymin / 1000) * img.naturalHeight - 4));
+        const x2 = Math.min(img.naturalWidth, Math.ceil((xmax / 1000) * img.naturalWidth + 6));
+        const y2 = Math.min(img.naturalHeight, Math.ceil((ymax / 1000) * img.naturalHeight + 4));
+        if (x2 > x1 && y2 > y1) ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+      });
+      resolve(c);
+    };
+    img.src = imgSrc;
+  });
+}
+
+function downloadAllRedactedPDF() {
+  if (!redactedCanvases.length) return;
+  const pdfBlob = createPdfFromCanvases(redactedCanvases);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(pdfBlob);
+  link.download = `RADAR-CONDOMINIO-Censurato-${Date.now()}.pdf`;
+  link.click();
+}
+
+function createPdfFromCanvases(canvases) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const xref = [0];
+  function pushStr(v) { const b = enc.encode(v); chunks.push(b); offset += b.length; }
+  function pushBytes(b) { chunks.push(b); offset += b.length; }
+  pushStr("%PDF-1.4\n");
+  const pageIds = [];
+  let objId = 3;
+  const imagesData = canvases.map(canvas => {
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    const binary = atob(dataUrl.split(",")[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return { w: canvas.width, h: canvas.height, bytes };
+  });
+  imagesData.forEach(image => pageIds.push({ pId: objId++, cId: objId++, iId: objId++, w: image.w, h: image.h, bytes: image.bytes }));
+  xref[1] = offset;
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  xref[2] = offset;
+  pushStr("2 0 obj\n<< /Type /Pages /Kids [" + pageIds.map(p => p.pId + " 0 R").join(" ") + "] /Count " + pageIds.length + " >>\nendobj\n");
+  pageIds.forEach((page, index) => {
+    const pageWidth = 595;
+    const pageHeight = Math.round((page.h / page.w) * pageWidth);
+    xref[page.pId] = offset;
+    pushStr(`${page.pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im${index} ${page.iId} 0 R >> >> /Contents ${page.cId} 0 R >>\nendobj\n`);
+    const stream = `q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im${index} Do Q`;
+    xref[page.cId] = offset;
+    pushStr(`${page.cId} 0 obj\n<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}\nendstream\nendobj\n`);
+    xref[page.iId] = offset;
+    pushStr(`${page.iId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${page.w} /Height ${page.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.bytes.length} >>\nstream\n`);
+    pushBytes(page.bytes);
+    pushStr("\nendstream\nendobj\n");
+  });
+  const xrefStart = offset;
+  pushStr(`xref\n0 ${objId}\n0000000000 65535 f \n`);
+  for (let i = 1; i < objId; i++) pushStr(String(xref[i]).padStart(10, "0") + " 00000 n \n");
+  pushStr(`trailer\n<< /Size ${objId} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+function sendQuickChat(text) {
+  document.getElementById("chatInput").value = text;
+  sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById("chatInput");
+  const msg = input.value.trim();
+  if (!msg || !currentReport) return;
+  const apiKey = localStorage.getItem("radar_gemini_key");
+  if (!apiKey) return alert("Imposta prima la Gemini API Key.");
+
+  input.value = "";
+  currentReport.chat.push({ role: "user", text: msg });
+  renderChatLog();
+
+  const chatSys = `Sei un giurista esperto in Diritto Condominiale italiano (artt. 1117–1139 c.c., disp. att. c.c., mediazione civile D.Lgs. 28/2010 e Cassazione), dedicato ESCLUSIVAMENTE a questo singolo atto condominiale.
+CONTESTO DELL'ATTO ANALIZZATO:
+- Qualificazione giuridica: ${currentReport.data.sintesi}
+- Dati estratti: ${currentReport.data.contesto_estratto}
+- Vizi e anomalie rilevati: ${JSON.stringify(currentReport.data.trappole)}
+- Confronto Regolamento: ${JSON.stringify(currentReport.data.confronto_regolamento || [])}
+- Bozza PEC attuale: Oggetto: ${currentReport.data.contromossa.oggetto_pec} | Testo: ${currentReport.data.contromossa.testo_bozza}
+
+REGOLE TASSATIVE:
+1. Rispondi ESCLUSIVAMENTE a quesiti giuridico-contabili relativi a questo atto condominiale, ai quorum, al riparto spese, al Regolamento o alla redazione di diffide/istanze PEC all'Amministratore.
+2. Se l'utente fa domande estranee all'atto condominiale esaminato, declina formalmente: "⚠️ Il quesito esula dall'atto condominiale acquisito. L'assistenza è riservata esclusivamente all'analisi di legittimità, ai conteggi e alle istanze relative a questo documento."
+3. Se l'utente chiede di redigere o modificare una diffida, richiesta accesso atti ex art. 1130-bis c.c., convocazione assemblea ex art. 66 disp. att. c.c. o invito alla mediazione, imposta "aggiorna_pec": true e inserisci in "nuovo_testo_pec" l'ATTO FORMALE COMPLETO pronto da inviare via PEC/Raccomandata A/R, scrivendo in "risposta" solo una breve conferma.
+4. Restituisci esclusivamente JSON valido: { "risposta": "testo", "aggiorna_pec": boolean, "nuovo_oggetto_pec": "oggetto", "nuovo_testo_pec": "testo completo" }`;
+
+  const chatSchema = {
+    type: "OBJECT",
+    properties: {
+      risposta: { type: "STRING" },
+      aggiorna_pec: { type: "BOOLEAN" },
+      nuovo_oggetto_pec: { type: "STRING" },
+      nuovo_testo_pec: { type: "STRING" }
+    },
+    required: ["risposta", "aggiorna_pec", "nuovo_oggetto_pec", "nuovo_testo_pec"]
+  };
+
+  try {
+    const chatModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+    let res = null, d = null, chatLastErr = "";
+    for (const model of chatModels) {
+      try {
+        res = await fetch(`https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: chatSys }] },
+            contents: [{ role: "user", parts: [{ text: msg }] }],
+            generationConfig: { responseMimeType: "application/json", responseSchema: chatSchema, temperature: 0.2 }
+          })
+        });
+        d = await res.json();
+        if (res.ok) break;
+        chatLastErr = d.error?.message || ("Errore HTTP " + res.status);
+      } catch (e) { chatLastErr = e.message || "Errore di rete"; }
     }
-    listEl.innerHTML = list.map(item => {
-      const liv = (item.data?.livello || "ATTENZIONE").toUpperCase();
-      const pillCls = liv === "CRITICO" ? "p-red" : liv === "REGOLARE" ? "p-grn" : "p-amb";
-      return `<div class="arch-row" onclick="openArchived('${item.id}')">
-        <div><strong>${esc(item.data?.titolo || "Atto Condominiale")}</strong><small>${esc(item.createdAt)}</small></div>
-        <span class="pill ${pillCls}">${esc(liv)}</span>
-      </div>`;
-    }).join("");
-  }
+    if (!res || !res.ok) throw new Error(chatLastErr || "Modelli Gemini non disponibili.");
+    const parsed = JSON.parse(d.candidates[0].content.parts[0].text);
 
-  function openArchiveModal() {
-    renderArchive();
-    document.getElementById("archiveModal").style.display = "flex";
+    currentReport.chat.push({ role: "ai", text: parsed.risposta });
+    if (parsed.aggiorna_pec && parsed.nuovo_testo_pec) {
+      currentReport.data.contromossa.oggetto_pec = parsed.nuovo_oggetto_pec || currentReport.data.contromossa.oggetto_pec;
+      currentReport.data.contromossa.testo_bozza = parsed.nuovo_testo_pec;
+      document.getElementById("resPecOggetto").innerText = "Oggetto: " + currentReport.data.contromossa.oggetto_pec;
+      document.getElementById("resPecTesto").innerText = currentReport.data.contromossa.testo_bozza;
+    }
+    saveReportToArchive(currentReport);
+    renderChatLog();
+  } catch (e) {
+    currentReport.chat.push({ role: "ai", text: "❌ Errore: " + e.message });
+    renderChatLog();
   }
+}
 
-  function openArchived(id) {
-    const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
-    const found = list.find(x => x.id === id);
-    if (!found) return;
-    closeModals();
-    currentReport = found;
-    chatHistory = [];
-    renderDashboard(found);
-    showView("dashView");
-  }
+function renderChatLog() {
+  const box = document.getElementById("chatLog");
+  if (!currentReport || !currentReport.chat.length) { box.innerHTML = ""; return; }
+  box.innerHTML = currentReport.chat.map(m => `<div class="chat-msg ${m.role === 'user' ? 'chat-user' : 'chat-ai'}">${m.text}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
 
-  function clearArchive() {
-    if (!confirm("Vuoi cancellare tutte le analisi salvate in archivio?")) return;
-    localStorage.removeItem(ARCHIVE_KEY);
-    renderArchive();
-  }
+function getArchive() {
+  try { return JSON.parse(localStorage.getItem("radar_condominio_archive_v1") || "[]"); }
+  catch (e) { return []; }
+}
 
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+function saveReportToArchive(rep) {
+  try {
+    let list = getArchive().filter(x => x.id !== rep.id);
+    list.unshift(rep);
+    if (list.length > 25) list = list.slice(0, 25);
+    localStorage.setItem("radar_condominio_archive_v1", JSON.stringify(list));
+    updateArchiveBadge();
+  } catch (e) {}
+}
 
-  loadRegData();
-  renderQueue();
-  renderArchive();
+function updateArchiveBadge() { document.getElementById("archCount").innerText = getArchive().length; }
+
+function openArchive() {
+  const list = getArchive();
+  const container = document.getElementById("archiveList");
+  if (!list.length) {
+    container.innerHTML = `<p style="font-size:13px;color:#64748b;">Nessun documento condominiale salvato in archivio.</p>`;
+  } else {
+    container.innerHTML = list.map(item => `
+      <div class="archive-item">
+        <div style="flex:1;cursor:pointer;" onclick="loadArchivedReport(${item.id})">
+          <div style="font-size:11px;color:#64748b;font-weight:700;">${item.date} • ${item.pagesCount} pag.</div>
+          <div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:2px;">${item.data.sintesi.slice(0, 85)}...</div>
+        </div>
+🗑️
+
+`).join("");
+}
+showView("archiveView");
+}
+async function loadArchivedReport(id) {
+const item = getArchive().find(x => x.id === id);
+if (!item) return;
+currentReport = item;
+await renderDashboard(currentReport, []);
+showView("dashView");
+}
+function deleteArchivedReport(id) {
+const list = getArchive().filter(x => x.id !== id);
+localStorage.setItem("radar_condominio_archive_v1", JSON.stringify(list));
+updateArchiveBadge();
+openArchive();
+}
+function downloadICS(title, dateIso, desc) {
+const d = dateIso.replace(/-/g, "");
+const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RADAR-CONDOMINIO//IT","BEGIN:VEVENT",DTSTART;VALUE=DATE:${d},DTEND;VALUE=DATE:${d},SUMMARY:⚠️ RADAR-CONDOMINIO: ${title},DESCRIPTION:${desc.replace(/\n/g," ")},"END:VEVENT","END:VCALENDAR"].join("\r\n");
+const link = document.createElement("a");
+link.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+link.download = scadenza-condominio-${dateIso}.ics;
+link.click();
+}
+function copyPec() {
+const testoCompleto = ${document.getElementById("resPecOggetto").innerText}\n\n${document.getElementById("resPecTesto").innerText};
+navigator.clipboard.writeText(testoCompleto);
+const segnaposto = testoCompleto.match(/[^]+]/g);
+if (segnaposto && segnaposto.length > 0) {
+alert(✓ Bozza PEC copiata!\n\n⚠️ ATTENZIONE: prima di inviare compila questi campi:\n${[...new Set(segnaposto)].join(", ")});
+} else {
+alert("✓ Bozza PEC copiata negli appunti!");
+}
+}
+function radarGoTo(id) {
+const target = document.getElementById(id);
+if (!target) return;
+target.scrollIntoView({ behavior: "smooth", block: "start" });
+document.querySelectorAll(".dash-quicknav button").forEach(b => {
+b.classList.toggle("active", b.getAttribute("onclick") === "radarGoTo('" + id + "')");
+});
+}
+function showView(id) {
+["homeView", "loaderView", "archiveView", "dashView"].forEach(v => {
+document.getElementById(v).style.display = v === id ? (id === "dashView" ? "grid" : "block") : "none";
+});
+document.querySelector(".container").classList.toggle("dashboard-mode", id === "dashView");
+}
+async function newScan() {
+pagesQueue = [];
+try { await radarStoreClear("pages"); } catch (e) {}
+renderQueue();
+hideError();
+setStatus("Pronto per una nuova scansione condominiale.");
+showView("homeView");
+}
+
+
+(function() {
+const c = document.createElement('canvas');
+c.width = 192; c.height = 192;
+const ctx = c.getContext('2d');
+ctx.fillStyle = '#0b1d3a';
+ctx.beginPath(); ctx.roundRect(0, 0, 192, 192, 42); ctx.fill();
+ctx.font = 'bold 95px sans-serif';
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ctx.fillStyle = '#ffffff';
+ctx.fillText('🏢', 96, 102);
+const pngUrl = c.toDataURL('image/png');
+document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
+const link = document.createElement('link');
+link.rel = 'icon'; link.type = 'image/png'; link.href = pngUrl;
+document.head.appendChild(link);
+const apple = document.createElement('link');
+apple.rel = 'apple-touch-icon'; apple.href = pngUrl;
+document.head.appendChild(apple);
+})();
 </script>
 </body>
 </html>
-
-
