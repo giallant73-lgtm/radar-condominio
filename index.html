@@ -1004,93 +1004,111 @@ function openArchive() {
   const list = getArchive();
   const container = document.getElementById("archiveList");
   if (!list.length) {
-    container.innerHTML = `<p style="font-size:13px;color:#64748b;">Nessun documento condominiale salvato in archivio.</p>`;
+    container.innerHTML = '<p style="font-size:13px;color:#64748b;">Nessun documento condominiale salvato in archivio.</p>';
   } else {
-    container.innerHTML = list.map(item => `
-      <div class="archive-item">
-        <div style="flex:1;cursor:pointer;" onclick="loadArchivedReport(${item.id})">
-          <div style="font-size:11px;color:#64748b;font-weight:700;">${item.date} • ${item.pagesCount} pag.</div>
-          <div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:2px;">${item.data.sintesi.slice(0, 85)}...</div>
-        </div>
-🗑️
+    container.innerHTML = list.map(item =>
+      '<div class="archive-item">' +
+        '<div style="flex:1;cursor:pointer;" onclick="loadArchivedReport(' + item.id + ')">' +
+          '<div style="font-size:11px;color:#64748b;font-weight:700;">' + item.date + ' • ' + item.pagesCount + ' pag.</div>' +
+          '<div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:2px;">' + item.data.sintesi.slice(0, 85) + '...</div>' +
+        '</div>' +
+        '<button class="clear-btn" onclick="deleteArchivedReport(' + item.id + ')">🗑️</button>' +
+      '</div>'
+    ).join("");
+  }
+  showView("archiveView");
+}
 
-`).join("");
-}
-showView("archiveView");
-}
 async function loadArchivedReport(id) {
-const item = getArchive().find(x => x.id === id);
-if (!item) return;
-currentReport = item;
-await renderDashboard(currentReport, []);
-showView("dashView");
+  const item = getArchive().find(x => x.id === id);
+  if (!item) return;
+  currentReport = item;
+  await renderDashboard(currentReport, []);
+  showView("dashView");
 }
+
 function deleteArchivedReport(id) {
-const list = getArchive().filter(x => x.id !== id);
-localStorage.setItem("radar_condominio_archive_v1", JSON.stringify(list));
-updateArchiveBadge();
-openArchive();
+  const list = getArchive().filter(x => x.id !== id);
+  localStorage.setItem("radar_condominio_archive_v1", JSON.stringify(list));
+  updateArchiveBadge();
+  openArchive();
 }
+
 function downloadICS(title, dateIso, desc) {
-const d = dateIso.replace(/-/g, "");
-const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RADAR-CONDOMINIO//IT","BEGIN:VEVENT",DTSTART;VALUE=DATE:${d},DTEND;VALUE=DATE:${d},SUMMARY:⚠️ RADAR-CONDOMINIO: ${title},DESCRIPTION:${desc.replace(/\n/g," ")},"END:VEVENT","END:VCALENDAR"].join("\r\n");
-const link = document.createElement("a");
-link.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-link.download = scadenza-condominio-${dateIso}.ics;
-link.click();
+  const d = dateIso.replace(/-/g, "");
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//RADAR-CONDOMINIO//IT",
+    "BEGIN:VEVENT",
+    "DTSTART;VALUE=DATE:" + d,
+    "DTEND;VALUE=DATE:" + d,
+    "SUMMARY:⚠️ RADAR-CONDOMINIO: " + title,
+    "DESCRIPTION:" + desc.replace(/\n/g, " "),
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  link.download = "scadenza-condominio-" + dateIso + ".ics";
+  link.click();
 }
+
 function copyPec() {
-const testoCompleto = ${document.getElementById("resPecOggetto").innerText}\n\n${document.getElementById("resPecTesto").innerText};
-navigator.clipboard.writeText(testoCompleto);
-const segnaposto = testoCompleto.match(/[^]+]/g);
-if (segnaposto && segnaposto.length > 0) {
-alert(✓ Bozza PEC copiata!\n\n⚠️ ATTENZIONE: prima di inviare compila questi campi:\n${[...new Set(segnaposto)].join(", ")});
-} else {
-alert("✓ Bozza PEC copiata negli appunti!");
+  const testoCompleto = document.getElementById("resPecOggetto").innerText + "\n\n" + document.getElementById("resPecTesto").innerText;
+  navigator.clipboard.writeText(testoCompleto);
+  const segnaposto = testoCompleto.match(/\[[^\]]+\]/g);
+  if (segnaposto && segnaposto.length > 0) {
+    alert("✓ Bozza PEC copiata!\n\n⚠️ ATTENZIONE: prima di inviare compila questi campi:\n" + [...new Set(segnaposto)].join(", "));
+  } else {
+    alert("✓ Bozza PEC copiata negli appunti!");
+  }
 }
-}
+
 function radarGoTo(id) {
-const target = document.getElementById(id);
-if (!target) return;
-target.scrollIntoView({ behavior: "smooth", block: "start" });
-document.querySelectorAll(".dash-quicknav button").forEach(b => {
-b.classList.toggle("active", b.getAttribute("onclick") === "radarGoTo('" + id + "')");
-});
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.querySelectorAll(".dash-quicknav button").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("onclick") === "radarGoTo('" + id + "')");
+  });
 }
+
 function showView(id) {
-["homeView", "loaderView", "archiveView", "dashView"].forEach(v => {
-document.getElementById(v).style.display = v === id ? (id === "dashView" ? "grid" : "block") : "none";
-});
-document.querySelector(".container").classList.toggle("dashboard-mode", id === "dashView");
+  ["homeView", "loaderView", "archiveView", "dashView"].forEach(v => {
+    document.getElementById(v).style.display = v === id ? (id === "dashView" ? "grid" : "block") : "none";
+  });
+  document.querySelector(".container").classList.toggle("dashboard-mode", id === "dashView");
 }
+
 async function newScan() {
-pagesQueue = [];
-try { await radarStoreClear("pages"); } catch (e) {}
-renderQueue();
-hideError();
-setStatus("Pronto per una nuova scansione condominiale.");
-showView("homeView");
+  pagesQueue = [];
+  try { await radarStoreClear("pages"); } catch (e) {}
+  renderQueue();
+  hideError();
+  setStatus("Pronto per una nuova scansione condominiale.");
+  showView("homeView");
 }
-
-
+</script>
+<script>
 (function() {
-const c = document.createElement('canvas');
-c.width = 192; c.height = 192;
-const ctx = c.getContext('2d');
-ctx.fillStyle = '#0b1d3a';
-ctx.beginPath(); ctx.roundRect(0, 0, 192, 192, 42); ctx.fill();
-ctx.font = 'bold 95px sans-serif';
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-ctx.fillStyle = '#ffffff';
-ctx.fillText('🏢', 96, 102);
-const pngUrl = c.toDataURL('image/png');
-document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
-const link = document.createElement('link');
-link.rel = 'icon'; link.type = 'image/png'; link.href = pngUrl;
-document.head.appendChild(link);
-const apple = document.createElement('link');
-apple.rel = 'apple-touch-icon'; apple.href = pngUrl;
-document.head.appendChild(apple);
+  const c = document.createElement('canvas');
+  c.width = 192; c.height = 192;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f4c45';
+  ctx.beginPath(); ctx.roundRect(0, 0, 192, 192, 42); ctx.fill();
+  ctx.font = 'bold 95px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('🏢', 96, 102);
+  const pngUrl = c.toDataURL('image/png');
+  document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
+  const link = document.createElement('link');
+  link.rel = 'icon'; link.type = 'image/png'; link.href = pngUrl;
+  document.head.appendChild(link);
+  const apple = document.createElement('link');
+  apple.rel = 'apple-touch-icon'; apple.href = pngUrl;
+  document.head.appendChild(apple);
 })();
 </script>
 </body>
