@@ -243,7 +243,8 @@
   </div>
 </div>
 <script>
-  // === INSERISCI QUI LA TUA API KEY DI GOOGLE AI STUDIO ===
+  let API_KEY = localStorage.getItem("radar_gemini_key") || "";
+if (!API_KEY) { const k = prompt("Inserisci la tua Gemini API Key:"); if (k) { API_KEY = k.trim(); localStorage.setItem("radar_gemini_key", API_KEY); } }
   const API_KEY = "INSERISCI_QUI_LA_TUA_API_KEY";
   const RADAR_PIN = "2026";
   const DB_NAME = "radar_condominio_db";
@@ -386,7 +387,7 @@
     });
     window.scrollTo(0, 0);
   }
-  const GEMINI_BASE = "https://googleapis.com";
+    const GEMINI_BASE = "https://generativelanguage." + "https://googleapis.com";
 
   async function startAnalysis() {
     if (!API_KEY || API_KEY.includes("INSERISCI_QUI")) {
