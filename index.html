@@ -480,27 +480,37 @@
     b.style.display = msg ? "block" : "none";
   }
 
-  async function callGemini(parts, useJson = false, useSearch = false) {
+    async function callGemini(parts, useJson = false, useSearch = false) {
     if (!API_KEY) {
       document.getElementById("apiSetupCard").style.display = "block";
       throw new Error("Inserisci prima la tua Gemini API Key.");
     }
-    const url = `${GEMINI_BASE}gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(API_KEY)}`;
-    const body = { contents: [{ role: "user", parts }] };
-    if (useJson) body.generationConfig = { responseMimeType: "application/json" };
-    if (useSearch) body.tools = [{ googleSearch: {} }];
+    const models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+    let lastErr = "Errore nella chiamata a Gemini.";
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || "Errore nella chiamata a Gemini.");
+    for (const model of models) {
+      const url = `${GEMINI_BASE}${model}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+      const body = { contents: [{ role: "user", parts }] };
+      if (useJson) body.generationConfig = { responseMimeType: "application/json" };
+      if (useSearch) body.tools = [{ googleSearch: {} }];
 
-    const candidate = data.candidates?.[0] || {};
-    const text = candidate.content?.parts?.map(p => p.text || "").join("") || "";
-    const chunks = candidate.groundingMetadata?.groundingChunks || [];
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const candidate = data.candidates?.[0] || {};
+        const text = candidate.content?.parts?.map(p => p.text || "").join("") || "";
+        const chunks = candidate.groundingMetadata?.groundingChunks || [];
+        return { text, chunks };
+      }
+      lastErr = data.error?.message || lastErr;
+    }
+    throw new Error(lastErr);
+  }
+
     return { text, chunks };
   }
 
