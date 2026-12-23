@@ -117,6 +117,12 @@
   .cam-desc { font-size: 11.5px; color: #52617a; line-height: 1.4; margin: 0 0 10px; }
   .cam-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btn-cam { background: #0c1b3a; color: #fff; border-radius: 12px; padding: 12px 8px; font-size: 12px; font-weight: 850; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .btn-cam-big { width: 100%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border: none; padding: 15px; border-radius: 15px; font-size: 14.5px; font-weight: 850; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(37,99,235,0.25); margin-bottom: 9px; }
+  .queue-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; min-height: 40px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 13px; padding: 9px; align-items: center; }
+  .queue-empty { font-size: 11.5px; color: #64748b; width: 100%; text-align: center; }
+  .q-chip { background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .q-chip button { border: none; background: #fee2e2; color: #dc2626; border-radius: 6px; font-weight: 900; cursor: pointer; padding: 2px 6px; }
+
   .btn-gal { background: #fff; color: #0c1b3a; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 8px; font-size: 12px; font-weight: 850; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
   .status-line { margin-top: 9px; font-size: 11.5px; font-weight: 700; color: #1d4ed8; text-align: center; }
   .err-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 11px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 10px; }
@@ -299,12 +305,7 @@
       </div>
     </div>
 
-    <div class="btn-row-2" style="margin-bottom:12px">
-      <button type="button" class="btn-nav" onclick="resetToHome()">← Nuova analisi</button>
-      <button type="button" class="btn-nav" onclick="window.print()">🖨️ Stampa / PDF</button>
-    </div>
-
-    <div class="doc-card" id="docViewerCard">
+        <div class="doc-card" id="docViewerCard">
       <div class="sec-head" style="margin-bottom:8px">
         <span>📄 DOCUMENTO ANALIZZATO</span>
         <button type="button" class="btn-blur" id="blurToggleBtn" onclick="toggleObscure()">🙈 Oscura dati</button>
@@ -316,8 +317,7 @@
     <div class="sec-card" style="border-left-color:#2563eb"><h3>📚 Confronto con Regolamento Condominiale</h3><ul id="resRegolamento" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
     <div class="sec-card" style="border-left-color:#2563eb"><h3>⚖️ Verifica Codice Civile e Giurisprudenza</h3><ul id="resLegge" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
     <div class="sec-card" style="border-left-color:#d97706"><h3>⏳ Scadenze Perentorie (30 gg Impugnazione)</h3><ul id="resScadenze" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
-
-    <div class="sec-card" style="border-left-color:#1d4ed8;background:#f8fbff">
+     d8;background:#f8fbff">
       <div class="sec-head"><span>VERIFICA NORMATIVA ONLINE</span><small id="legalBadge" style="color:#1d4ed8">IN ATTESA</small></div>
       <button type="button" class="btn-full btn-blue" id="legalBtn" onclick="runLegalVerification()">⚖️ AGGIORNA VERIFICA GIURIDICA</button>
       <div id="legalText" style="font-size:12px;margin-top:8px;white-space:pre-line;text-align:justify"></div>
@@ -718,11 +718,12 @@ Fornisci un riscontro sintetico, aggiornato e autorevole con gli estremi delle s
     document.getElementById("resTitolo").innerText = d.titolo || "Documento Condominiale";
     document.getElementById("resSintesi").innerText = d.sintesi || "";
 
-    const anomCount = (d.anomalie && d.anomalie.length) ? d.anomalie.length : 0;
-    document.getElementById("kpiCrit").innerText = d.kpiCriticita || (anomCount + (anomCount === 1 ? " vizio" : " vizi"));
-    document.getElementById("kpiImp").innerText = d.kpiImporto || "N.D.";
-    document.getElementById("kpiScad").innerText = d.kpiScadenza || "30 giorni";
-    document.getElementById("kpiNorm").innerText = d.kpiNorma || "Art. 1136 c.c.";
+        const anomCount = (d.anomalie && d.anomalie.length) ? d.anomalie.length : 0;
+    if (document.getElementById("kpiAnomalie")) document.getElementById("kpiAnomalie").innerText = anomCount;
+    if (document.getElementById("kpiTermine")) document.getElementById("kpiTermine").innerText = d.kpiScadenza || "30 gg";
+    if (document.getElementById("kpiImporto")) document.getElementById("kpiImporto").innerText = d.kpiImporto || "N/D";
+    if (document.getElementById("kpiQuorum")) document.getElementById("kpiQuorum").innerText = (liv === "CRITICO") ? "Irregolare" : (liv === "REGOLARE") ? "Valido" : "Da verificare";
+
 
     renderList("resAnomalie", d.anomalie, "Nessuna anomalia o vizio evidente rilevato.");
     renderList("resRegolamento", d.regolamento, "Nessun contrasto rilevato (carica il Regolamento in Home per un confronto puntuale).");
