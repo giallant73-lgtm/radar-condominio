@@ -471,18 +471,25 @@
     const el = document.querySelector("#docPreviewWrap img, #docPreviewWrap iframe");
     if (el) el.classList.toggle("doc-obscured", isObscured);
   }
-  // === PARTE 5A: ANALISI GEMINI ===
+    // === PARTE 5A: ANALISI GEMINI E VERIFICA GIURIDICA ===
 
-  async function callGemini(parts, useJson = false) {
+  function showErr(msg) {
+    const b = document.getElementById("errBox");
+    if (!b) { alert(msg); return; }
+    b.innerText = msg;
+    b.style.display = msg ? "block" : "none";
+  }
+
+  async function callGemini(parts, useJson = false, useSearch = false) {
     if (!API_KEY) {
       document.getElementById("apiSetupCard").style.display = "block";
       throw new Error("Inserisci prima la tua Gemini API Key.");
     }
-    const url = `${GEMINI_BASE}gemini-2.5-flash:generateContent?key=${encodeURIComponent(API_KEY)}`;
-    const body = {
-      contents: [{ role: "user", parts }],
-      generationConfig: useJson ? { responseMimeType: "application/json" } : {}
-    };
+    const url = `${GEMINI_BASE}gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(API_KEY)}`;
+    const body = { contents: [{ role: "user", parts }] };
+    if (useJson) body.generationConfig = { responseMimeType: "application/json" };
+    if (useSearch) body.tools = [{ googleSearch: {} }];
+
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -490,66 +497,60 @@
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || "Errore nella chiamata a Gemini.");
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+
+    const candidate = data.candidates?.[0] || {};
+    const text = candidate.content?.parts?.map(p => p.text || "").join("") || "";
+    const chunks = candidate.groundingMetadata?.groundingChunks || [];
+    return { text, chunks };
   }
 
   async function startAnalysis() {
     if (!docQueue.length) return;
+    showErr("");
     showView("loadingView");
     try {
       const useReg = document.getElementById("useRegToggle").checked;
       const customNotes = document.getElementById("regCustomNotes").value.trim();
 
-      let prompt = `Sei un esperto revisore condominiale e legale immobiliare italiano. Oggi è ${getTodayItalian()}.
-Analizza i documenti condominiali allegati (verbali di assemblea, rendiconti consuntivi/preventivi, riparti spese, convocazioni o comunicazioni dell'amministratore).
-Confronta quanto riportato con il Codice Civile italiano (artt. 1117-1139 c.c.) e, se presenti, con il regolamento condominiale allegato e le note dell'utente.
+      let prompt = `Sei un esperto revisore condominiale e giurista immobiliare italiano. Oggi è ${getTodayItalian()}.
+Analizza con estremo rigore i documenti condominiali allegati (verbali di assemblea, convocazioni, rendiconti consuntivi/preventivi, riparti spese, solleciti o comunicazioni dell'amministratore).
+Verifica quorum ex art. 1136 c.c., preavviso convocazione (art. 66 disp. att. c.c.), fondo speciale lavori (art. 1135 c.c.), riparto spese (artt. 1123-1126 c.c.), scadenza 30 giorni per impugnare (art. 1137 c.c.) e il Regolamento condominiale se allegato.
 
 Restituisci ESCLUSIVAMENTE un oggetto JSON valido con questa esatta struttura:
 {
-  "titolo": "Titolo breve e chiaro del documento (es. Verbale Assemblea Ordinaria 15/10/2026)",
-  "tipoDocumento": "Verbale / Rendiconto / Convocazione / Comunicazione / Altro",
-  "dataDocumento": "Data rilevata sul documento o 'Non indicata'",
-  "semaforo": "VERDE | GIALLO | ROSSO",
-  "sintesi": "Riassunto chiaro in 3-4 righe di cosa riguarda il documento e dell'esito generale.",
-  "importi": [
-    { "voce": "Descrizione spesa o saldo", "valore": "€ 0,00", "nota": "Dettaglio riparto o scadenza" }
-  ],
-  "anomalie": [
-    { "gravita": "ALTA | MEDIA | BASSA", "titolo": "Titolo anomalia o punto di attenzione", "dettaglio": "Spiegazione chiara con riferimento normativo o al regolamento" }
-  ],
-  "scadenze": [
-    { "data": "GG/MM/AAAA o termine (es. entro 30 gg)", "azione": "Cosa fare (es. pagamento rata o impugnazione ex art. 1137 c.c.)" }
-  ],
-  "domandeSuggerite": [
-    "Domanda 1 pertinente per chiedere chiarimenti all'amministratore o approfondire",
-    "Domanda 2 pertinente",
-    "Domanda 3 pertinente"
-  ]
+  "livello": "CRITICO | ATTENZIONE | REGOLARE",
+  "titolo": "Titolo chiaro dell'atto (es. Verbale Assemblea Ordinaria del 15/10/2026)",
+  "sintesi": "Sintesi esecutiva chiara in 3-4 righe con importi chiave, esito del controllo e consigli immediati.",
+  "anomalie": ["Elenco dettagliato di vizi, errori di calcolo, quorum mancanti o spese non dovute"],
+  "regolamento": ["Confronto puntuale con il Regolamento Condominiale e tabelle millesimali (o indicazione se non allegato)"],
+  "legge": ["Riferimenti precisi agli articoli del Codice Civile, Disp. Att. c.c. e orientamenti della Cassazione applicabili"],
+  "scadenze": ["Scadenze perentorie rilevate (es. termine 30 giorni ex art. 1137 c.c. dalla data del verbale/comunicazione, scadenze rate)"],
+  "dataAttoISO": "YYYY-MM-DD (data dell'atto o scadenza principale rilevata per il promemoria, altrimenti oggi)",
+  "pecOggetto": "Oggetto formale pronto per PEC all'amministratore",
+  "pecTesto": "Testo completo, formale e giuridicamente motivato di diffida / richiesta chiarimenti / istanza di annullamento in autotutela da inviare via PEC o Raccomandata A/R all'amministratore."
 }`;
 
       if (useReg && customNotes) {
-        prompt += `\n\nNote e regole specifiche del condominio inserite dall'utente:\n${customNotes}`;
+        prompt += `\n\nClausole e regole specifiche del Condominio indicate dall'utente:\n${customNotes}`;
       }
 
       const parts = [{ text: prompt }];
-
       if (useReg && regFiles.length) {
-        parts.push({ text: "--- INIZIO REGOLAMENTO CONDOMINIALE DI RIFERIMENTO ---" });
+        parts.push({ text: "--- REGOLAMENTO CONDOMINIALE E TABELLE MILLESIMALI ---" });
         regFiles.forEach(rf => parts.push({ inlineData: { mimeType: rf.mimeType, data: rf.data } }));
-        parts.push({ text: "--- FINE REGOLAMENTO CONDOMINIALE ---" });
       }
-
-      parts.push({ text: "--- DOCUMENTI DA ANALIZZARE ---" });
+      parts.push({ text: "--- ATTO CONDOMINIALE DA ANALIZZARE ---" });
       docQueue.forEach(d => parts.push({ inlineData: { mimeType: d.mimeType, data: d.data } }));
 
-      const rawJson = await callGemini(parts, true);
-      const parsed = JSON.parse(rawJson.replace(/```json|```/g, "").trim());
+      const { text } = await callGemini(parts, true, false);
+      const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
 
       currentReport = {
         id: "rep_" + Date.now(),
         createdAt: getTodayItalian(),
         data: parsed,
-        pages: [...docQueue]
+        pages: [...docQueue],
+        legalCheck: null
       };
 
       chatHistory = [];
@@ -557,127 +558,189 @@ Restituisci ESCLUSIVAMENTE un oggetto JSON valido con questa esatta struttura:
       renderDashboard(currentReport);
       showView("dashView");
     } catch (err) {
-      alert("Errore durante l'analisi: " + err.message);
       showView("homeView");
+      showErr("Errore analisi: " + err.message);
     }
   }
-  // === PARTE 5B: DASHBOARD, CHAT, ARCHIVIO E AVVIO ===
+
+  async function runLegalVerification() {
+    if (!currentReport) return;
+    const btn = document.getElementById("legalBtn");
+    const badge = document.getElementById("legalBadge");
+    const txt = document.getElementById("legalText");
+    const srcList = document.getElementById("legalSources");
+
+    btn.disabled = true;
+    btn.innerText = "⏳ Ricerca su Normattiva e Cassazione...";
+    badge.innerText = "RICERCA IN CORSO";
+
+    try {
+      const d = currentReport.data;
+      const q = `Verifica su Normattiva, Gazzetta Ufficiale e giurisprudenza recente della Corte di Cassazione le norme del Codice Civile italiano applicabili a questo caso condominiale (oggi è ${getTodayItalian()}):
+Titolo: ${d.titolo}
+Criticità rilevate: ${(d.anomalie || []).join("; ")}
+Norme citate: ${(d.legge || []).join("; ")}
+Fornisci un riscontro sintetico, aggiornato e autorevole con gli estremi delle sentenze o articoli rilevanti.`;
+
+      const { text, chunks } = await callGemini([{ text: q }], false, true);
+      badge.innerText = "VERIFICATO ✓";
+      txt.innerText = text;
+
+      const links = chunks
+        .filter(c => c.web && c.web.uri)
+        .map(c => `<li><a href="${esc(c.web.uri)}" target="_blank" rel="noopener">🔗 ${esc(c.web.title || c.web.uri)}</a></li>`);
+      srcList.innerHTML = links.length ? links.join("") : "";
+
+      currentReport.legalCheck = { text, linksHtml: srcList.innerHTML };
+    } catch (err) {
+      badge.innerText = "ERRORE";
+      txt.innerText = "Impossibile completare la ricerca online: " + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "⚖️ AGGIORNA VERIFICA GIURIDICA";
+    }
+  }
+  // === PARTE 5B: DASHBOARD, PEC, .ICS, CHAT E ARCHIVIO ===
+
+  function renderList(id, arr, fallback) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = (arr && arr.length)
+      ? arr.map(item => `<li>${esc(item)}</li>`).join("")
+      : `<li>${esc(fallback)}</li>`;
+  }
 
   function renderDashboard(rep) {
     const d = rep.data;
     renderDocViewer(rep.pages);
 
-    if (document.getElementById("repTitle")) document.getElementById("repTitle").innerText = d.titolo || "Analisi Documento";
-    if (document.getElementById("repMeta")) document.getElementById("repMeta").innerText = `${d.tipoDocumento || "Documento"} • Data doc: ${d.dataDocumento || "-"} • Analizzato: ${rep.createdAt}`;
-    if (document.getElementById("repSummary")) document.getElementById("repSummary").innerText = d.sintesi || "";
+    const liv = (d.livello || "ATTENZIONE").toUpperCase();
+    document.getElementById("resLivello").innerText =
+      liv === "CRITICO" ? "🚨 ESITO: CRITICITÀ RILEVATE" :
+      liv === "REGOLARE" ? "✅ ESITO: ATTO REGOLARE" : "⚠️ ESITO: DA VERIFICARE";
 
-    const badge = document.getElementById("repStatusBadge");
-    if (badge) {
-      const sem = (d.semaforo || "GIALLO").toUpperCase();
-      badge.className = "status-badge status-" + sem.toLowerCase();
-      badge.innerText = sem === "VERDE" ? "🟢 Regolare" : sem === "ROSSO" ? "🔴 Criticità rilevate" : "🟡 Da verificare";
+    document.getElementById("resTitolo").innerText = d.titolo || "Documento Condominiale";
+    document.getElementById("resSintesi").innerText = d.sintesi || "";
+
+    renderList("resAnomalie", d.anomalie, "Nessuna anomalia o vizio evidente rilevato.");
+    renderList("resRegolamento", d.regolamento, "Nessun contrasto rilevato (carica il Regolamento in Home per un confronto puntuale).");
+    renderList("resLegge", d.legge, "Conforme alle disposizioni generali degli artt. 1117–1139 c.c.");
+    renderList("resScadenze", d.scadenze, "Ricorda il termine perentorio di 30 giorni ex art. 1137 c.c. per impugnare eventuali delibere annullabili.");
+
+    document.getElementById("resPecOggetto").innerText = "Oggetto: " + (d.pecOggetto || "Richiesta chiarimenti e verifica riparto / delibera condominiale");
+    document.getElementById("resPecTesto").innerText = d.pecTesto || "";
+
+    if (rep.legalCheck) {
+      document.getElementById("legalBadge").innerText = "VERIFICATO ✓";
+      document.getElementById("legalText").innerText = rep.legalCheck.text;
+      document.getElementById("legalSources").innerHTML = rep.legalCheck.linksHtml || "";
+    } else {
+      document.getElementById("legalBadge").innerText = "IN ATTESA";
+      document.getElementById("legalText").innerText = "";
+      document.getElementById("legalSources").innerHTML = "";
     }
 
-    const impBox = document.getElementById("repAmounts");
-    if (impBox) {
-      impBox.innerHTML = (d.importi && d.importi.length)
-        ? d.importi.map(i => `<div class="info-row"><div><strong>${esc(i.voce)}</strong><br><small>${esc(i.nota || "")}</small></div><span class="amount-tag">${esc(i.valore)}</span></div>`).join("")
-        : `<div class="muted">Nessun importo specifico rilevato.</div>`;
-    }
-
-    const anomBox = document.getElementById("repAnomalies");
-    if (anomBox) {
-      anomBox.innerHTML = (d.anomalie && d.anomalie.length)
-        ? d.anomalie.map(a => `<div class="anom-card sev-${(a.gravita || "media").toLowerCase()}"><strong>[${esc(a.gravita)}] ${esc(a.titolo)}</strong><p>${esc(a.dettaglio)}</p></div>`).join("")
-        : `<div class="muted">Nessuna anomalia rilevata rispetto alle norme condominiali.</div>`;
-    }
-
-    const deadBox = document.getElementById("repDeadlines");
-    if (deadBox) {
-      deadBox.innerHTML = (d.scadenze && d.scadenze.length)
-        ? d.scadenze.map(s => `<div class="info-row"><span>📅 <strong>${esc(s.data)}</strong></span><span>${esc(s.azione)}</span></div>`).join("")
-        : `<div class="muted">Nessuna scadenza urgente individuata.</div>`;
-    }
-
-    const sugBox = document.getElementById("chatSuggestions");
-    if (sugBox) {
-      sugBox.innerHTML = (d.domandeSuggerite || []).map(q => `<button type="button" class="sug-chip" onclick="askSuggested('${esc(q).replace(/'/g, "\\'")}')">${esc(q)}</button>`).join("");
-    }
-
-    const chatBox = document.getElementById("chatMessages");
-    if (chatBox) chatBox.innerHTML = `<div class="chat-msg bot">Analisi completata! Chiedimi pure chiarimenti su voci di spesa, millesimi o bozze di risposta per l'amministratore.</div>`;
+    document.getElementById("chatLog").innerHTML = `<div class="c-msg c-a">Analisi completata! Chiedimi pure chiarimenti su quorum, millesimi, spese tra proprietario e inquilino o come personalizzare la PEC.</div>`;
   }
 
-  function askSuggested(text) {
-    const inp = document.getElementById("chatInput");
-    if (inp) {
-      inp.value = text;
-      sendChat();
-    }
+  function copyPec() {
+    const ogg = document.getElementById("resPecOggetto").innerText;
+    const txt = document.getElementById("resPecTesto").innerText;
+    navigator.clipboard.writeText(ogg + "\n\n" + txt).then(() => {
+      alert("Testo della PEC copiato negli appunti!");
+    });
+  }
+
+  function downloadIcs() {
+    const d = currentReport?.data || {};
+    const baseDate = (d.dataAttoISO && /^\d{4}-\d{2}-\d{2}$/.test(d.dataAttoISO))
+      ? new Date(d.dataAttoISO + "T09:00:00")
+      : new Date();
+    baseDate.setDate(baseDate.getDate() + 30);
+    const pad = n => String(n).padStart(2, "0");
+    const dtStr = `${baseDate.getFullYear()}${pad(baseDate.getMonth() + 1)}${pad(baseDate.getDate())}T090000`;
+
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//RADAR-CONDOMINIO//IT",
+      "BEGIN:VEVENT",
+      `UID:radar-cond-${Date.now()}@radar`,
+      `DTSTAMP:${dtStr}`,
+      `DTSTART:${dtStr}`,
+      `DTEND:${dtStr}`,
+      `SUMMARY:Scadenza 30 gg Impugnazione Delibera - ${d.titolo || "Condominio"}`,
+      `DESCRIPTION:Termine perentorio art. 1137 c.c. / mediazione civile. Verifica su RADAR-CONDOMINIO.`,
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "scadenza_30gg_condominio.ics";
+    a.click();
   }
 
   async function sendChat() {
     const inp = document.getElementById("chatInput");
-    const box = document.getElementById("chatMessages");
-    if (!inp || !box) return;
+    const log = document.getElementById("chatLog");
     const q = inp.value.trim();
     if (!q) return;
 
     inp.value = "";
-    box.innerHTML += `<div class="chat-msg user">${esc(q)}</div>`;
-    const loadingId = "msg_" + Date.now();
-    box.innerHTML += `<div class="chat-msg bot" id="${loadingId}">Sto verificando...</div>`;
-    box.scrollTop = box.scrollHeight;
+    log.innerHTML += `<div class="c-msg c-u">${esc(q)}</div>`;
+    const loadId = "c_" + Date.now();
+    log.innerHTML += `<div class="c-msg c-a" id="${loadId}">Sto verificando...</div>`;
+    log.scrollTop = log.scrollHeight;
 
     try {
-      const contextPrompt = `Sei l'assistente di Radar Condominio. Rispondi in italiano chiaro, pratico e sintetico alla domanda dell'utente basandoti sul report analizzato e sui documenti allegati.
-Report JSON: ${JSON.stringify(currentReport?.data || {})}
-Storico chat recente: ${JSON.stringify(chatHistory.slice(-6))}
-Domanda utente: ${q}`;
+      const prompt = `Sei l'assistente giuridico-contabile di RADAR-CONDOMINIO. Rispondi in italiano chiaro, pratico e sintetico alla domanda dell'utente basandoti sul report e sui documenti allegati.
+Report: ${JSON.stringify(currentReport?.data || {})}
+Storico recente: ${JSON.stringify(chatHistory.slice(-6))}
+Domanda: ${q}`;
 
-      const parts = [{ text: contextPrompt }];
+      const parts = [{ text: prompt }];
       if (currentReport && currentReport.pages) {
         currentReport.pages.forEach(p => parts.push({ inlineData: { mimeType: p.mimeType, data: p.data } }));
       }
 
-      const reply = await callGemini(parts, false);
-      chatHistory.push({ user: q, bot: reply });
-      document.getElementById(loadingId).innerHTML = esc(reply).replace(/\n/g, "<br>");
-      box.scrollTop = box.scrollHeight;
+      const { text } = await callGemini(parts, false, false);
+      chatHistory.push({ q, a: text });
+      document.getElementById(loadId).innerHTML = esc(text).replace(/\n/g, "<br>");
+      log.scrollTop = log.scrollHeight;
     } catch (err) {
-      document.getElementById(loadingId).innerText = "Errore: " + err.message;
+      document.getElementById(loadId).innerText = "Errore: " + err.message;
     }
   }
 
   function saveReportToArchive(rep) {
     try {
       const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
-      const lightRep = { id: rep.id, createdAt: rep.createdAt, data: rep.data, pages: [] };
-      list.unshift(lightRep);
+      const light = { id: rep.id, createdAt: rep.createdAt, data: rep.data, pages: [] };
+      list.unshift(light);
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(list.slice(0, 20)));
       renderArchive();
-    } catch (e) {
-      console.warn("Archivio pieno:", e);
-    }
+    } catch (e) {}
   }
 
   function renderArchive() {
-    const box = document.getElementById("archiveList");
-    if (!box) return;
+    const box = document.getElementById("archiveBox");
+    const listEl = document.getElementById("archiveList");
     const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
     if (!list.length) {
-      box.innerHTML = `<div class="muted">Nessuna analisi salvata in archivio.</div>`;
+      box.style.display = "none";
       return;
     }
-    box.innerHTML = list.map(item => `
-      <div class="arch-item">
-        <div onclick="openArchived('${item.id}')" style="cursor:pointer;flex:1;">
-          <strong>${esc(item.data?.titolo || "Documento")}</strong><br>
-          <small>${esc(item.createdAt)} • Esito: ${esc(item.data?.semaforo || "-")}</small>
-        </div>
-        <button type="button" class="reg-del" onclick="deleteArchived('${item.id}')">Elimina</button>
-      </div>
-    `).join("");
+    box.style.display = "block";
+    listEl.innerHTML = list.map(item => {
+      const liv = (item.data?.livello || "ATTENZIONE").toUpperCase();
+      const pillCls = liv === "CRITICO" ? "p-red" : liv === "REGOLARE" ? "p-grn" : "p-amb";
+      return `<div class="arch-row" onclick="openArchived('${item.id}')">
+        <div><strong>${esc(item.data?.titolo || "Atto Condominiale")}</strong><small>${esc(item.createdAt)}</small></div>
+        <span class="pill ${pillCls}">${esc(liv)}</span>
+      </div>`;
+    }).join("");
   }
 
   function openArchived(id) {
@@ -690,18 +753,10 @@ Domanda utente: ${q}`;
     showView("dashView");
   }
 
-  function deleteArchived(id) {
-    const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]").filter(x => x.id !== id);
-    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(list));
+  function clearArchive() {
+    if (!confirm("Vuoi cancellare tutte le analisi salvate in archivio?")) return;
+    localStorage.removeItem(ARCHIVE_KEY);
     renderArchive();
-  }
-
-  function resetToHome() {
-    docQueue = [];
-    currentReport = null;
-    chatHistory = [];
-    renderQueue();
-    showView("homeView");
   }
 
   function esc(str) {
@@ -718,4 +773,3 @@ Domanda utente: ${q}`;
 </script>
 </body>
 </html>
-
