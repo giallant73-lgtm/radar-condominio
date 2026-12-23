@@ -697,7 +697,7 @@ async function startAnalysis() {
       generationConfig: { responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, temperature: 0.2 }
     };
 
-    const models = ["gemini-3.0-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash"];
 
     let resultJson = null;
     let lastErr = "";
@@ -941,7 +941,7 @@ REGOLE TASSATIVE:
   };
 
   try {
-    const chatModels = ["gemini-3.0-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const chatModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash"];
 
     let res = null, d = null, chatLastErr = "";
     for (const model of chatModels) {
