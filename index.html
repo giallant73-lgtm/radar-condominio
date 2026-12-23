@@ -4,286 +4,369 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0c1b3a">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RADAR Condominio">
+<meta name="apple-mobile-web-app-title" content="RADAR-CONDOMINIO">
 <link rel="icon" type="image/png" href="">
 <link rel="apple-touch-icon" href="">
-<title>RADAR-CONDOMINIO · Controllo Verbali e Bilanci</title>
+<title>RADAR-CONDOMINIO | Controllo Verbali, Bilanci e Regolamenti · V1.0</title>
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
 <style>
   :root {
-    --bg: #eceff5; --card: #ffffff; --primary: #0f172a; --accent: #2563eb;
+    --bg: #eef2f7; --card: #ffffff; --primary: #0c1b3a; --accent: #1d4ed8;
     --danger: #dc2626; --warning: #d97706; --safe: #16a34a; --text: #1e293b; --muted: #64748b;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-  .app-container { max-width: 1120px; margin: 0 auto; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 10px 10px 30px; }
+  .app-shell { max-width: 600px; margin: 0 auto; }
 
   #pinGate { position: fixed; inset: 0; background: #09132b; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .pin-box { background: #fff; border-radius: 24px; padding: 28px 22px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
-  .pin-box h2 { margin: 8px 0 4px; font-size: 20px; color: #0c1b3a; }
+  .pin-box { background: #fff; border-radius: 24px; padding: 30px 22px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 22px 50px rgba(0,0,0,0.45); }
+  .pin-box h2 { margin: 8px 0 4px; font-size: 20px; font-weight: 900; color: #0c1b3a; letter-spacing: .04em; }
   .pin-box p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
   .pin-input { width: 100%; font-size: 26px; letter-spacing: 0.35em; text-align: center; padding: 12px; border: 2px solid #cbd5e1; border-radius: 14px; font-weight: 800; outline: none; }
-  .pin-btn { width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0c1b3a, #1d4ed8); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .pin-input:focus { border-color: #1d4ed8; }
+  .pin-btn { width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0c1b3a, #1d4ed8); color: #fff; font-weight: 850; font-size: 14px; cursor: pointer; }
   .pin-err { color: var(--danger); font-size: 12px; font-weight: 700; margin-top: 8px; min-height: 16px; }
 
-  .radar-hero {
-    position: relative; overflow: hidden; border-radius: 26px; padding: 22px 22px 18px; margin-bottom: 16px; color: #fff;
-    background: radial-gradient(circle at 88% 12%, rgba(56,189,248,.22), transparent 42%), linear-gradient(148deg, #09152e 0%, #102552 58%, #163675 100%);
-    box-shadow: 0 18px 38px rgba(9, 21, 46, .24);
+  .topbar {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 9px 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px; box-shadow: 0 4px 14px rgba(15,23,42,.04);
   }
-  .hero-topline { display: flex; align-items: center; gap: 8px; color: #f7d98c; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
-  .hero-pulse { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,.22); }
-  .hero-brand { display: flex; align-items: center; gap: 11px; margin-top: 12px; font-size: 17px; font-weight: 900; letter-spacing: .04em; }
-  .hero-shield { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.2); font-size: 19px; }
-  .hero-brand-light { color: #7dd3fc; }
-  .radar-hero h1 { margin: 14px 0 10px; font-size: 29px; line-height: 1.08; font-weight: 900; letter-spacing: -.02em; }
-  .radar-hero h1 span { color: #7dd3fc; }
-  .hero-copy { margin: 0 0 15px; color: #d8e3fa; font-size: 13px; line-height: 1.5; text-align: justify; }
-  .hero-promise { display: flex; flex-wrap: wrap; gap: 8px 14px; color: #f4f7ff; font-size: 11px; font-weight: 750; }
-  .hero-bottomline { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); color: #aebfe5; font-size: 10px; font-weight: 850; letter-spacing: .15em; }
+  .top-pill {
+    font-size: 9.5px; font-weight: 850; color: #0c1b3a; letter-spacing: .03em;
+    line-height: 1.25; flex: 1; min-width: 0;
+  }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .btn-top {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #0c1b3a;
+    border-radius: 11px; padding: 7px 10px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn-top:hover { background: #eff6ff; border-color: #93c5fd; }
 
-  .home-grid, .dash-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  @media (min-width: 860px) {
-    .home-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
-    .dash-grid { grid-template-columns: 0.92fr 1.08fr; align-items: start; }
-    .sticky-col { position: sticky; top: 14px; }
+  .api-drawer {
+    display: none; background: #fff; border: 1.5px solid #bfdbfe; border-radius: 18px;
+    padding: 13px 14px; margin-bottom: 10px; box-shadow: 0 8px 20px rgba(29,78,216,.08);
   }
-  .document-examples, .capture-box, .archive-box, .reg-card, .doc-viewer-card {
-    background: #fff; border-radius: 24px; padding: 18px; margin-bottom: 14px;
-    border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+  .api-drawer label { display: block; font-size: 11.5px; font-weight: 800; color: #0c1b3a; margin-bottom: 8px; }
+  .api-row { display: flex; gap: 7px; }
+  .api-row input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; font-size: 13px; }
+  .api-row button { background: #0c1b3a; color: #fff; border: none; border-radius: 11px; padding: 0 14px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+
+  .radar-hero {
+    position: relative; overflow: hidden; border-radius: 24px; padding: 20px 18px 16px; margin-bottom: 12px; color: #fff;
+    background: radial-gradient(circle at 88% 12%, rgba(56,189,248,.24), transparent 44%), linear-gradient(150deg, #09152e 0%, #102552 58%, #163675 100%);
+    box-shadow: 0 16px 34px rgba(9, 21, 46, .22);
   }
-  .examples-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-  .examples-heading span { font-size: 11px; font-weight: 900; letter-spacing: .14em; color: #0c1b3a; }
-  .examples-heading small { font-size: 11px; font-weight: 700; color: #52617a; }
-  .example-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-  .example-card { display: flex; align-items: center; gap: 10px; padding: 11px 10px; border: 1px solid #e6ebf5; border-radius: 16px; background: linear-gradient(180deg, #fff 0%, #f8faff 100%); }
-  .example-icon { width: 35px; height: 35px; flex: 0 0 35px; border-radius: 11px; display: grid; place-items: center; background: #edf2ff; font-size: 17px; }
-  .example-card strong { display: block; color: #1b2942; font-size: 12px; font-weight: 850; }
-  .example-card small { display: block; margin-top: 3px; color: #52617a; font-size: 10px; font-weight: 700; line-height: 1.35; }
-  .examples-foot { margin: 12px 0 0; color: #52617a; font-size: 12px; font-weight: 700; }
+  .hero-topline { display: flex; align-items: center; gap: 8px; color: #f7d98c; font-size: 9.5px; font-weight: 850; letter-spacing: .14em; }
+  .hero-pulse { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,.22); flex-shrink: 0; }
+  .hero-brand { display: flex; align-items: center; gap: 10px; margin-top: 11px; font-size: 16px; font-weight: 900; letter-spacing: .04em; }
+  .hero-shield { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); font-size: 18px; }
+  .hero-brand-light { color: #7dd3fc; }
+  .radar-hero h1 { margin: 12px 0 9px; font-size: 26px; line-height: 1.08; font-weight: 900; letter-spacing: -.02em; }
+  .radar-hero h1 span { color: #7dd3fc; }
+  .hero-copy { margin: 0 0 13px; color: #d8e3fa; font-size: 12.5px; line-height: 1.5; text-align: justify; }
+  .hero-promise { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #f4f7ff; font-size: 11px; font-weight: 750; }
+  .hero-bottomline { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.16); color: #aebfe5; font-size: 9.5px; font-weight: 850; letter-spacing: .13em; }
+  .card-box {
+    background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 12px;
+    border: 1px solid #e2e8f0; box-shadow: 0 6px 20px rgba(15, 23, 42, .04);
+  }
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; gap: 8px; }
+  .sec-head span { font-size: 10.5px; font-weight: 900; letter-spacing: .12em; color: #0c1b3a; }
+  .sec-head small { font-size: 11px; font-weight: 700; color: #52617a; }
+
+  .example-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .example-card { display: flex; align-items: center; gap: 9px; padding: 10px 9px; border: 1px solid #e6ebf5; border-radius: 15px; background: linear-gradient(180deg, #fff 0%, #f8faff 100%); }
+  .example-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; display: grid; place-items: center; background: #edf2ff; font-size: 16px; }
+  .example-card strong { display: block; color: #1b2942; font-size: 11.5px; font-weight: 850; }
+  .example-card small { display: block; margin-top: 2px; color: #52617a; font-size: 10px; font-weight: 650; line-height: 1.3; }
+  .examples-foot { margin: 10px 0 0; color: #52617a; font-size: 11.5px; font-weight: 650; }
 
   .reg-card { background: linear-gradient(180deg, #f4f8ff 0%, #ffffff 100%); border: 1.5px solid #c7d7fe; }
-  .reg-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-size: 12px; font-weight: 800; color: #0c1b3a; }
-  .reg-bar input { width: 18px; height: 18px; accent-color: #1d4ed8; }
-  .reg-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; font-size: 12px; font-weight: 700; }
-  .reg-del { border: none; background: #fee2e2; color: #dc2626; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .btn-reg-up { display: block; text-align: center; padding: 11px; border-radius: 14px; border: 1.5px dashed #2563eb; background: #fff; color: #1d4ed8; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .reg-notes { width: 100%; margin-top: 8px; border-radius: 12px; border: 1px solid #cbd5e1; padding: 9px 11px; font-size: 12px; min-height: 54px; resize: vertical; }
+  .reg-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #dbeafe; border-radius: 13px; padding: 9px 11px; margin-bottom: 9px; font-size: 12px; font-weight: 800; color: #0c1b3a; }
+  .reg-bar input { width: 17px; height: 17px; accent-color: #1d4ed8; }
+  .reg-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 11px; padding: 7px 10px; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; }
+  .reg-del { border: none; background: #fee2e2; color: #dc2626; border-radius: 8px; padding: 4px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+  .btn-reg-up { display: block; text-align: center; padding: 10px; border-radius: 13px; border: 1.5px dashed #2563eb; background: #fff; color: #1d4ed8; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .reg-notes { width: 100%; margin-top: 8px; border-radius: 12px; border: 1px solid #cbd5e1; padding: 9px 11px; font-size: 12px; min-height: 52px; resize: vertical; }
 
-  .btn-cam-big { width: 100%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border: none; padding: 17px; border-radius: 16px; font-size: 16px; font-weight: 850; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 24px rgba(37,99,235,0.28); margin-bottom: 10px; }
-  .btn-gal { width: 100%; background: #f1f5f9; color: var(--primary); border: 1.5px solid #cbd5e1; padding: 13px; border-radius: 14px; font-size: 14px; font-weight: 750; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .queue-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; min-height: 44px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 10px; align-items: center; }
-  .queue-empty { font-size: 12px; color: #64748b; width: 100%; text-align: center; }
-  .q-chip { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-  .q-chip button { border: none; background: #fee2e2; color: #dc2626; border-radius: 6px; font-weight: 900; cursor: pointer; padding: 2px 6px; }
-  .btn-analyze { width: 100%; background: linear-gradient(135deg, #0c1b3a 0%, #1e3a8a 100%); color: #fff; border: none; padding: 17px; border-radius: 16px; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 12px 26px rgba(12,27,58,0.25); }
-  .btn-analyze:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
-  .err-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 10px; }
+  .step-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 12px; }
+  .step-num { background: #0c1b3a; color: #fff; font-size: 12px; font-weight: 900; padding: 6px 9px; border-radius: 10px; letter-spacing: .05em; }
+  .step-head strong { display: block; font-size: 13.5px; font-weight: 900; color: #0c1b3a; }
+  .step-head small { display: block; font-size: 11.5px; color: #52617a; margin-top: 2px; }
 
-  .arch-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border: 1px solid #e2e8f0; border-radius: 14px; margin-top: 8px; background: #f8fafc; cursor: pointer; }
-  .arch-row strong { display: block; font-size: 13px; color: #0c1b3a; }
-  .arch-row small { font-size: 11px; color: #64748b; }
-  .pill { padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 900; }
-  .p-red { background: #fee2e2; color: #b91c1c; } .p-amb { background: #fef3c7; color: #b45309; } .p-grn { background: #dcfce7; color: #15803d; }
+  .queue-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: #0c1b3a; }
+  .btn-clear-q { border: 1px solid #fecaca; background: #fef2f2; color: #dc2626; border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .thumbs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-height: 54px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 9px; margin-bottom: 11px; }
+  .queue-empty { grid-column: 1 / -1; text-align: center; font-size: 11.5px; color: #64748b; padding: 10px 4px; }
+  .thumb-card { position: relative; border-radius: 11px; overflow: hidden; border: 1px solid #cbd5e1; background: #fff; aspect-ratio: 3/4; }
+  .thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(12,27,58,.85); color: #fff; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+  .thumb-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: none; border-radius: 50%; background: #dc2626; color: #fff; font-weight: 900; font-size: 13px; cursor: pointer; line-height: 1; }
 
-  #loadingView { display: none; max-width: 520px; margin: 20px auto; background: #fff; border-radius: 24px; padding: 48px 20px; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.06); }
-  .spinner { width: 46px; height: 46px; border: 4px solid #e2e8f0; border-top-color: #2563eb; border-radius: 50%; margin: 0 auto 16px; animation: spin .8s linear infinite; }
+  .btn-analyze { width: 100%; background: linear-gradient(135deg, #0c1b3a 0%, #1d4ed8 100%); color: #fff; border: none; padding: 15px; border-radius: 15px; font-size: 14.5px; font-weight: 900; cursor: pointer; box-shadow: 0 10px 24px rgba(29,78,216,0.26); margin-bottom: 12px; }
+  .btn-analyze:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+  .cam-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; }
+  .cam-title { font-size: 11.5px; font-weight: 900; color: #0c1b3a; letter-spacing: .04em; margin-bottom: 4px; }
+  .cam-desc { font-size: 11.5px; color: #52617a; line-height: 1.4; margin: 0 0 10px; }
+  .cam-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-cam { background: #0c1b3a; color: #fff; border-radius: 12px; padding: 12px 8px; font-size: 12px; font-weight: 850; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .btn-gal { background: #fff; color: #0c1b3a; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 8px; font-size: 12px; font-weight: 850; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .status-line { margin-top: 9px; font-size: 11.5px; font-weight: 700; color: #1d4ed8; text-align: center; }
+  .err-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 11px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 10px; }
+
+  #loadingView, #archiveView, #dashView { display: none; }
+  #loadingView { background: #fff; border-radius: 24px; padding: 48px 20px; text-align: center; border: 1px solid #e2e8f0; }
+  .spinner { width: 44px; height: 44px; border: 4px solid #e2e8f0; border-top-color: #1d4ed8; border-radius: 50%; margin: 0 auto 14px; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  #dashView { display: none; }
-  .top-nav { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .btn-nav { background: #fff; border: 1px solid #cbd5e1; color: #0c1b3a; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .verdict-banner { border-radius: 22px; padding: 20px 18px; color: #fff; margin-bottom: 14px; background: linear-gradient(145deg, #0c1b3a 0%, #1e3a8a 100%); box-shadow: 0 14px 30px rgba(12,27,58,0.2); }
-  .v-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.18); font-size: 11px; font-weight: 900; margin-bottom: 8px; }
-  .verdict-banner h2 { margin: 0 0 8px; font-size: 19px; }
-  .verdict-banner p { margin: 0; font-size: 13px; color: #dbeafe; line-height: 1.5; text-align: justify; }
+  .arch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 8px; background: #f8fafc; }
+  .arch-info { flex: 1; cursor: pointer; }
+  .arch-info strong { display: block; font-size: 13px; color: #0c1b3a; }
+  .arch-info small { font-size: 11px; color: #64748b; }
+  .pill { padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; white-space: nowrap; }
+  .p-red { background: #fee2e2; color: #b91c1c; } .p-amb { background: #fef3c7; color: #b45309; } .p-grn { background: #dcfce7; color: #15803d; }
 
-  .doc-preview-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid #cbd5e1; background: #f8fafc; min-height: 220px; max-height: 540px; overflow-y: auto; }
-  .doc-preview-wrap img { width: 100%; display: block; transition: filter .25s ease; }
-  .doc-preview-wrap iframe { width: 100%; height: 460px; border: none; display: block; transition: filter .25s ease; }
-  .doc-obscured { filter: blur(11px) brightness(0.88); user-select: none; pointer-events: none; }
-  .btn-blur { border: none; background: #0c1b3a; color: #fff; border-radius: 10px; padding: 6px 11px; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .btn-blur.active { background: #dc2626; }
-  .page-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  .page-tab { border: 1px solid #cbd5e1; background: #f1f5f9; color: #0c1b3a; border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .page-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .dash-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dash-bar h2 { margin: 0; font-size: 16px; font-weight: 900; color: #0c1b3a; }
+  .dash-btns { display: flex; gap: 6px; }
 
-  .section-card { background: #fff; border-radius: 20px; padding: 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; border-left: 5px solid #2563eb; box-shadow: 0 6px 18px rgba(15,23,42,0.04); }
-  .card-red { border-left-color: #dc2626; } .card-green { border-left-color: #16a34a; } .card-amber { border-left-color: #d97706; } .card-blue { border-left-color: #2563eb; }
-  .section-card h3 { margin: 0 0 10px; font-size: 14px; color: #0c1b3a; }
-  .item-list { margin: 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
-  .item-list li { margin-bottom: 7px; text-align: justify; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 11px 8px; text-align: center; box-shadow: 0 4px 12px rgba(15,23,42,.04); }
+  .kpi-num { font-size: 22px; font-weight: 900; color: #0c1b3a; line-height: 1.1; }
+  .kpi-num.k-red { color: #dc2626; } .kpi-num.k-blue { color: #1d4ed8; } .kpi-num.k-amb { color: #d97706; }
+  .kpi-lbl { font-size: 11px; font-weight: 800; color: #64748b; margin-top: 3px; }
 
-  .legal-research-card { background: linear-gradient(180deg, #f0f6ff 0%, #ffffff 100%); border-left-color: #1d4ed8; }
-  .legal-btn { width: 100%; background: #1d4ed8; color: #fff; border: none; padding: 11px; border-radius: 12px; font-size: 12px; font-weight: 850; cursor: pointer; margin-top: 8px; }
-  .legal-res-txt { font-size: 12.5px; color: #1e293b; margin-top: 10px; white-space: pre-line; text-align: justify; }
-  .legal-src { margin: 8px 0 0; padding-left: 16px; font-size: 11px; }
-  .legal-src a { color: #1d4ed8; font-weight: 700; text-decoration: none; }
+  .jump-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .jump-bar::-webkit-scrollbar { display: none; }
+  .jump-pill { background: #fff; border: 1px solid #cbd5e1; color: #0c1b3a; text-decoration: none; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
 
-  .pec-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px; font-size: 12.5px; white-space: pre-wrap; line-height: 1.5; text-align: justify; }
-  .pec-btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .btn-pec { flex: 1; min-width: 150px; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 850; cursor: pointer; }
-  .btn-ics { flex: 1; min-width: 150px; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 850; cursor: pointer; }
+  .sec-card { background: #fff; border-radius: 20px; padding: 15px; margin-bottom: 11px; border: 1px solid #e2e8f0; border-left: 5px solid #1d4ed8; box-shadow: 0 5px 15px rgba(15,23,42,.04); }
+  .c-green { border-left-color: #16a34a; } .c-red { border-left-color: #dc2626; } .c-amber { border-left-color: #d97706; } .c-dark { border-left-color: #0c1b3a; }
+  .sec-card h3 { margin: 0 0 9px; font-size: 13.5px; font-weight: 900; color: #0c1b3a; }
+  .summary-txt { margin: 0; font-size: 13px; line-height: 1.55; color: #1e293b; text-align: justify; }
+  .item-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: #1e293b; }
+  .item-list li { margin-bottom: 7px; line-height: 1.45; text-align: justify; }
 
-  .chat-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-  .c-msg { padding: 10px 12px; border-radius: 14px; font-size: 12.5px; max-width: 88%; line-height: 1.45; }
+  .page-redact-card { border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
+  .page-redact-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11.5px; font-weight: 800; }
+  .btn-toggle-blur { border: none; background: #0c1b3a; color: #fff; border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .btn-toggle-blur.off { background: #64748b; }
+  .img-redact-wrap { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; }
+  .img-redact-wrap img { width: 100%; display: block; transition: filter .25s ease; }
+  .img-redact-wrap.is-blurred img { filter: blur(12px) brightness(0.85); }
+  .img-redact-wrap.is-blurred::after {
+    content: "🔒 DATI SENSIBILI OSCURATI"; position: absolute; inset: 0;
+    background: rgba(12,27,58,.45); color: #fff; display: grid; place-items: center;
+    font-size: 12px; font-weight: 900; letter-spacing: .06em;
+  }
+
+  .btn-full { width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 12.5px; font-weight: 850; cursor: pointer; margin-top: 6px; }
+  .btn-blue { background: #1d4ed8; color: #fff; } .btn-green { background: #16a34a; color: #fff; } .btn-amber { background: #d97706; color: #fff; } .btn-navy { background: #0c1b3a; color: #fff; }
+  .chat-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; margin-bottom: 9px; }
+  .c-msg { padding: 9px 12px; border-radius: 13px; font-size: 12px; max-width: 88%; line-height: 1.45; }
   .c-u { align-self: flex-end; background: #0c1b3a; color: #fff; }
   .c-a { align-self: flex-start; background: #f1f5f9; color: #0f172a; text-align: justify; }
-  .chat-bar { display: flex; gap: 8px; }
-  .chat-bar input { flex: 1; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 13px; }
-  .chat-bar button { padding: 0 16px; border: none; border-radius: 12px; background: #0c1b3a; color: #fff; font-weight: 800; cursor: pointer; }
-  .radar-disclaimer { text-align: center; font-size: 10px; font-weight: 700; color: #52617a; margin: 14px 0 6px; }
-  @media (max-width: 440px) { .example-grid { grid-template-columns: 1fr; } }
-  @media print { #pinGate, .top-nav, .pec-btn-row, .chat-bar, .legal-btn, .btn-blur { display: none !important; } body { background: #fff; } .section-card, .doc-viewer-card { box-shadow: none; break-inside: avoid; } }
+  .chat-bar { display: flex; gap: 7px; }
+  .chat-bar input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; font-size: 12.5px; }
+  .chat-bar button { padding: 0 15px; border: none; border-radius: 11px; background: #0c1b3a; color: #fff; font-weight: 850; font-size: 12px; cursor: pointer; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(9,19,43,0.65); z-index: 9000; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { background: #fff; border-radius: 22px; padding: 18px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+  .arch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 13px; margin-top: 8px; background: #f8fafc; cursor: pointer; }
+  .arch-row strong { display: block; font-size: 12.5px; color: #0c1b3a; }
+  .arch-row small { font-size: 10.5px; color: #64748b; }
+  .pill { padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 900; white-space: nowrap; }
+  .p-red { background: #fee2e2; color: #b91c1c; } .p-amb { background: #fef3c7; color: #b45309; } .p-grn { background: #dcfce7; color: #15803d; }
+
+  .radar-disclaimer { text-align: center; font-size: 10px; font-weight: 700; color: #64748b; margin: 12px 0 4px; line-height: 1.4; }
+  @media (max-width: 430px) { .example-grid, .kpi-grid, .btn-row-2 { grid-template-columns: 1fr; } }
+  @media print {
+    #pinGate, .topbar, .btn-row-2, .chat-bar, .btn-full, .btn-blur { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .app-shell { box-shadow: none; border: none; max-width: 100%; }
+    .sec-card, .doc-card { box-shadow: none; break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
+
 <div id="pinGate">
   <div class="pin-box">
     <div style="font-size:34px">🏢</div>
     <h2>RADAR-CONDOMINIO</h2>
     <p>Inserisci il PIN di accesso riservato</p>
-    <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="pinInput" placeholder="••••">
+    <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="pinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockApp()">
     <button class="pin-btn" onclick="unlockApp()">SBLOCCA RADAR</button>
     <div class="pin-err" id="pinErr"></div>
   </div>
 </div>
 
-<div class="app-container">
+<div class="app-shell">
+  <header class="topbar">
+    <div class="tb-brand">
+      <span class="tb-dot"></span>
+      <span>RADAR-CONDOMINIO · V1.0</span>
+    </div>
+    <div class="tb-actions">
+      <button type="button" class="tb-btn" onclick="openArchiveModal()">🗂️ Archivio (<span id="archCount">0</span>)</button>
+      <button type="button" class="tb-btn tb-gear" onclick="toggleApiModal()" title="Chiave API">⚙️</button>
+    </div>
+  </header>
   <div id="homeView">
     <section class="radar-hero">
-      <div class="hero-topline"><span class="hero-pulse"></span> CONTROLLO DI LEGITTIMITÀ E CONTABILITÀ CONDOMINIALE</div>
+      <div class="hero-topline"><span class="hero-pulse"></span> CONTROLLO LEGITTIMITÀ &amp; CONTABILITÀ</div>
       <div class="hero-brand"><span class="hero-shield">🏢</span><span>RADAR<span class="hero-brand-light">-CONDOMINIO</span></span></div>
       <h1>CONTROLLA OGNI ATTO<br><span>DEL CONDOMINIO.</span></h1>
-      <p class="hero-copy">Carica o fotografa convocazioni, verbali di assemblea, consuntivi, preventivi lavori e tabelle di riparto: verifica quorum ex art. 1136 c.c., ripartizione spese, scadenza 30 giorni per impugnare e genera istanze PEC all'amministratore.</p>
+      <p class="hero-copy">Scatta una foto o carica convocazioni, verbali di assemblea, consuntivi, preventivi lavori e tabelle di riparto: verifica quorum ex art. 1136 c.c., spese non dovute, scadenza 30 giorni e genera istanze PEC.</p>
       <div class="hero-promise">
-        <span style="white-space:nowrap"><span style="color:#65e0b8;margin-right:6px">✓</span>Quorum e validità delibere</span>
-        <span style="white-space:nowrap"><span style="color:#65e0b8;margin-right:6px">✓</span>Ripartizione millesimi</span>
-        <span style="white-space:nowrap"><span style="color:#65e0b8;margin-right:6px">✓</span>Regolamento Condominiale</span>
+        <span><span style="color:#65e0b8;margin-right:5px">✓</span>Quorum art. 1136 c.c.</span>
+        <span><span style="color:#65e0b8;margin-right:5px">✓</span>Riparto millesimi</span>
+        <span><span style="color:#65e0b8;margin-right:5px">✓</span>Regolamento interno</span>
       </div>
       <div class="hero-bottomline">CODICE CIVILE ARTT. 1117–1139 · DISP. ATT. C.C. · CASSAZIONE</div>
     </section>
 
-    <div class="home-grid">
-      <div>
-        <section class="document-examples">
-          <div class="examples-heading"><span>COSA PUOI CONTROLLARE</span><small>Atti e spese condominiali</small></div>
-          <div class="example-grid">
-            <article class="example-card"><span class="example-icon">🗳️</span><div><strong>Verbale di Assemblea</strong><small>Quorum art. 1136 c.c. e vizi impugnabili</small></div></article>
-            <article class="example-card"><span class="example-icon">📨</span><div><strong>Convocazione e OdG</strong><small>Preavviso 5 giorni e delibere extra OdG</small></div></article>
-            <article class="example-card"><span class="example-icon">💶</span><div><strong>Consuntivo e Riparto</strong><small>Errori millesimi e spese non dovute</small></div></article>
-            <article class="example-card"><span class="example-icon">🏗️</span><div><strong>Lavori Straordinari</strong><small>Fondo speciale obbligatorio art. 1135 c.c.</small></div></article>
-            <article class="example-card"><span class="example-icon">🏠</span><div><strong>Proprietario / Inquilino</strong><small>Divisione spese ordinarie e straordinarie</small></div></article>
-            <article class="example-card"><span class="example-icon">⚖️</span><div><strong>Amministratore e Privacy</strong><small>Compenso, conto corrente e bacheca</small></div></article>
-          </div>
-          <p class="examples-foot">E anche solleciti di pagamento, diffide, preventivi d'appalto, polizze fabbricato e regolamenti d'uso.</p>
-        </section>
-
-        <section class="reg-card">
-          <div class="examples-heading"><span>📚 REGOLAMENTO DEL TUO CONDOMINIO</span><small>Memoria permanente</small></div>
-          <div class="reg-bar">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="useRegToggle" checked onchange="saveRegSettings()"> Includi nell'analisi</label>
-            <span id="regCountBadge" style="color:#2563eb">0 file salvati</span>
-          </div>
-          <div id="regFilesList"></div>
-          <label class="btn-reg-up">📄 + Carica Regolamento / Tabelle Millesimali (PDF o Foto)<input type="file" accept="application/pdf,image/*" multiple hidden onchange="handleRegFiles(this.files)"></label>
-          <textarea class="reg-notes" id="regCustomNotes" placeholder="Oppure incolla qui clausole particolari del tuo Regolamento contrattuale o criteri speciali di riparto (salvataggio automatico)..." oninput="saveRegSettings()"></textarea>
-        </section>
+    <section class="card">
+      <div class="sec-head"><span>COSA PUOI CONTROLLARE</span><small>6 categorie chiave</small></div>
+      <div class="example-grid">
+        <article class="example-card"><span class="example-icon">🗳️</span><div><strong>Verbale Assemblea</strong><small>Quorum e vizi impugnabili</small></div></article>
+        <article class="example-card"><span class="example-icon">📨</span><div><strong>Convocazione e OdG</strong><small>Preavviso 5 gg e extra OdG</small></div></article>
+        <article class="example-card"><span class="example-icon">💶</span><div><strong>Consuntivo e Riparto</strong><small>Errori millesimi e quote</small></div></article>
+        <article class="example-card"><span class="example-icon">🏗️</span><div><strong>Lavori Straordinari</strong><small>Fondo speciale art. 1135</small></div></article>
+        <article class="example-card"><span class="example-icon">🏠</span><div><strong>Proprietario / Inquilino</strong><small>Spese ordinarie vs straord.</small></div></article>
+        <article class="example-card"><span class="example-icon">⚖️</span><div><strong>Amministratore</strong><small>Compenso, c/c e privacy</small></div></article>
       </div>
+    </section>
 
-      <div class="sticky-col">
-        <section class="capture-box">
-          <div class="examples-heading"><span>SCANSIONA UN ATTO CONDOMINIALE</span><small id="todayLabel"></small></div>
-          <label class="btn-cam-big">📸 SCATTA FOTO ALL'ATTO<input type="file" accept="image/*" capture="environment" hidden onchange="handleDocFiles(this.files)"></label>
-          <label class="btn-gal">📁 Carica PDF o foto dalla galleria<input type="file" accept="application/pdf,image/*" multiple hidden onchange="handleDocFiles(this.files)"></label>
-          <div class="queue-grid" id="queueGrid"><div class="queue-empty">Nessuna pagina ancora inserita. Scatta una foto o carica un PDF.</div></div>
-          <button class="btn-analyze" id="analyzeBtn" disabled onclick="startAnalysis()">🔍 AVVIA ANALISI CONDOMINIALE</button>
-          <div class="err-box" id="errBox"></div>
-        </section>
-
-        <section class="archive-box" id="archiveBox" style="display:none">
-          <div class="examples-heading"><span>🗂️ ARCHIVIO ANALISI SALVATE</span><small onclick="clearArchive()" style="cursor:pointer;color:#dc2626">Svuota</small></div>
-          <div id="archiveList"></div>
-        </section>
-
-        <section class="capture-box" id="apiSetupCard" style="padding:14px 18px">
-          <div class="examples-heading" style="margin-bottom:8px"><span>🔑 CHIAVE API GOOGLE AI STUDIO</span><small id="apiStatusLabel" style="color:#16a34a">Salvataggio locale</small></div>
-          <div class="chat-bar">
-            <input type="password" id="apiKeyField" placeholder="Incolla qui la tua API Key (AIza...)">
-            <button onclick="saveApiKeyField()">Salva</button>
-          </div>
-        </section>
+    <section class="card reg-card">
+      <div class="sec-head"><span>📚 REGOLAMENTO DEL CONDOMINIO</span><small>Memoria permanente</small></div>
+      <div class="reg-bar">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="useRegToggle" checked onchange="saveRegSettings()"> Includi nell'analisi</label>
+        <span id="regCountBadge" style="color:#2563eb">0 file salvati</span>
       </div>
-    </div>
+      <div id="regFilesList"></div>
+      <label class="btn-reg-up">📄 + Carica Regolamento / Tabelle Millesimali (PDF o Foto)<input type="file" accept="application/pdf,image/*" multiple hidden onchange="handleRegFiles(this.files)"></label>
+      <textarea class="reg-notes" id="regCustomNotes" placeholder="Oppure incolla qui clausole particolari del tuo Regolamento contrattuale o criteri speciali di riparto (salvataggio automatico)..." oninput="saveRegSettings()"></textarea>
+    </section>
 
-    <p class="radar-disclaimer">RADAR-CONDOMINIO offre un supporto informativo e non sostituisce il parere di un legale o la mediazione civile obbligatoria.</p>
+    <section class="card">
+      <div class="sec-head"><span>SCANSIONA UN ATTO CONDOMINIALE</span><small id="todayLabel"></small></div>
+      <label class="btn-cam-big">📸 SCATTA FOTO ALL'ATTO<input type="file" accept="image/*" capture="environment" hidden onchange="handleDocFiles(this.files)"></label>
+      <label class="btn-gal">📁 Carica PDF o foto dalla galleria<input type="file" accept="application/pdf,image/*" multiple hidden onchange="handleDocFiles(this.files)"></label>
+      <div class="queue-grid" id="queueGrid"><div class="queue-empty">Nessuna pagina inserita. Scatta una foto o carica un PDF.</div></div>
+      <button class="btn-analyze" id="analyzeBtn" disabled onclick="startAnalysis()">🔍 AVVIA ANALISI CONDOMINIALE</button>
+      <div class="err-box" id="errBox"></div>
+    </section>
+    <p class="radar-disclaimer">RADAR-CONDOMINIO offre supporto informativo e non sostituisce il parere di un legale o la mediazione civile obbligatoria.</p>
   </div>
 
   <div id="loadingView">
     <div class="spinner"></div>
-    <h3 style="margin:0 0 6px;color:#0c1b3a">Analisi giuridica e contabile in corso...</h3>
-    <p id="loadingSub" style="margin:0;font-size:13px;color:#64748b">Verifica quorum, millesimi e Regolamento Condominiale...</p>
+    <h3 style="margin:0 0 6px;color:#0c1b3a;font-size:17px">Analisi giuridica e contabile...</h3>
+    <p id="loadingSub" style="margin:0;font-size:12.5px;color:#64748b">Verifica quorum, millesimi e Regolamento Condominiale...</p>
   </div>
 
   <div id="dashView">
-    <div class="top-nav">
-      <button class="btn-nav" onclick="showView('homeView')">← Nuova analisi</button>
-      <button class="btn-nav" onclick="window.print()">🖨️ Stampa / PDF</button>
+    <div class="verdict-banner">
+      <span class="v-badge" id="resLivello">ESITO ANALISI</span>
+      <h2 id="resTitolo">Titolo documento</h2>
+      <p id="resSintesi">Sintesi esecutiva...</p>
     </div>
 
-    <div class="dash-grid">
-      <div class="sticky-col">
-        <div class="verdict-banner">
-          <span class="v-badge" id="resLivello">ESITO ANALISI</span>
-          <h2 id="resTitolo">Titolo documento</h2>
-          <p id="resSintesi">Sintesi esecutiva...</p>
-        </div>
-
-        <div class="doc-viewer-card" id="docViewerCard">
-          <div class="examples-heading" style="margin-bottom:8px">
-            <span>📄 DOCUMENTO ANALIZZATO</span>
-            <button type="button" class="btn-blur" id="blurToggleBtn" onclick="toggleObscure()">🙈 Oscura dati</button>
-          </div>
-          <div class="page-tabs" id="docPageTabs"></div>
-          <div class="doc-preview-wrap" id="docPreviewWrap"></div>
-        </div>
+    <div class="kpi-grid">
+      <div class="kpi-box kpi-red">
+        <span class="kpi-num" id="kpiAnomalie">0</span>
+        <span class="kpi-lbl">Vizi / Anomalie</span>
       </div>
+      <div class="kpi-box kpi-amber">
+        <span class="kpi-num" id="kpiTermine">30 gg</span>
+        <span class="kpi-lbl">Termine Art. 1137</span>
+      </div>
+      <div class="kpi-box kpi-blue">
+        <span class="kpi-num" id="kpiImporto">N/D</span>
+        <span class="kpi-lbl">Importo Rilevato</span>
+      </div>
+      <div class="kpi-box kpi-green">
+        <span class="kpi-num" id="kpiQuorum">Verificato</span>
+        <span class="kpi-lbl">Stato Quorum / Atti</span>
+      </div>
+    </div>
 
-      <div>
-        <div class="section-card card-red"><h3>🚨 Anomalie, Vizi e Ripartizioni Critiche</h3><ul class="item-list" id="resAnomalie"></ul></div>
-        <div class="section-card card-blue"><h3>📚 Confronto con Regolamento Condominiale e Tabelle</h3><ul class="item-list" id="resRegolamento"></ul></div>
-        <div class="section-card card-blue"><h3>⚖️ Verifica Codice Civile e Giurisprudenza</h3><ul class="item-list" id="resLegge"></ul></div>
-        <div class="section-card card-amber"><h3>⏳ Scadenze Perentorie (30 gg Impugnazione / Mediazione)</h3><ul class="item-list" id="resScadenze"></ul></div>
-        <div class="section-card legal-research-card">
-          <div class="examples-heading" style="margin-bottom:6px"><span>VERIFICA NORMATIVA CON GOOGLE SEARCH</span><small id="legalBadge" style="color:#1d4ed8">IN ATTESA</small></div>
-          <div style="font-size:13px;font-weight:800;color:#0c1b3a">🔎 Controllo Normattiva / Gazzetta Ufficiale / Cassazione</div>
-          <button class="legal-btn" id="legalBtn" onclick="runLegalVerification()">⚖️ AGGIORNA VERIFICA GIURIDICA</button>
-          <div class="legal-res-txt" id="legalText"></div>
-          <ul class="legal-src" id="legalSources"></ul>
-        </div>
-        <div class="section-card card-green">
-          <h3>✉️ Bozza PEC / Raccomandata per l'Amministratore</h3>
-          <div style="font-size:12px;font-weight:800;color:#0c1b3a;margin-bottom:6px" id="resPecOggetto"></div>
-          <div class="pec-box" id="resPecTesto"></div>
-          <div class="pec-btn-row">
-            <button class="btn-pec" onclick="copyPec()">📋 COPIA TESTO PEC</button>
-            <button class="btn-ics" onclick="downloadIcs()">📅 PROMEMORIA 30 GG (.ICS)</button>
-          </div>
-        </div>
-        <div class="section-card">
-          <h3>💬 Chiedi chiarimenti sull'atto o sul Regolamento</h3>
-          <div class="chat-box" id="chatLog"></div>
-          <div class="chat-bar">
-            <input type="text" id="chatInput" placeholder="Es. Posso impugnare se ero assente? Come si divide questa spesa?" onkeydown="if(event.key==='Enter')sendChat()">
-            <button onclick="sendChat()">Invia</button>
-          </div>
-        </div>
+    <div class="btn-row-2" style="margin-bottom:12px">
+      <button type="button" class="btn-nav" onclick="resetToHome()">← Nuova analisi</button>
+      <button type="button" class="btn-nav" onclick="window.print()">🖨️ Stampa / PDF</button>
+    </div>
+
+    <div class="doc-card" id="docViewerCard">
+      <div class="sec-head" style="margin-bottom:8px">
+        <span>📄 DOCUMENTO ANALIZZATO</span>
+        <button type="button" class="btn-blur" id="blurToggleBtn" onclick="toggleObscure()">🙈 Oscura dati</button>
+      </div>
+      <div class="page-tabs" id="docPageTabs"></div>
+      <div class="doc-preview-wrap" id="docPreviewWrap"></div>
+    </div>
+    <div class="sec-card" style="border-left-color:#dc2626"><h3>🚨 Anomalie, Vizi e Ripartizioni Critiche</h3><ul id="resAnomalie" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
+    <div class="sec-card" style="border-left-color:#2563eb"><h3>📚 Confronto con Regolamento Condominiale</h3><ul id="resRegolamento" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
+    <div class="sec-card" style="border-left-color:#2563eb"><h3>⚖️ Verifica Codice Civile e Giurisprudenza</h3><ul id="resLegge" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
+    <div class="sec-card" style="border-left-color:#d97706"><h3>⏳ Scadenze Perentorie (30 gg Impugnazione)</h3><ul id="resScadenze" style="margin:0;padding-left:18px;font-size:12.5px"></ul></div>
+
+    <div class="sec-card" style="border-left-color:#1d4ed8;background:#f8fbff">
+      <div class="sec-head"><span>VERIFICA NORMATIVA ONLINE</span><small id="legalBadge" style="color:#1d4ed8">IN ATTESA</small></div>
+      <button type="button" class="btn-full btn-blue" id="legalBtn" onclick="runLegalVerification()">⚖️ AGGIORNA VERIFICA GIURIDICA</button>
+      <div id="legalText" style="font-size:12px;margin-top:8px;white-space:pre-line;text-align:justify"></div>
+      <ul id="legalSources" style="margin:6px 0 0;padding-left:16px;font-size:11px"></ul>
+    </div>
+
+    <div class="sec-card" style="border-left-color:#16a34a">
+      <h3>✉️ Bozza PEC / Raccomandata per l'Amministratore</h3>
+      <div id="resPecOggetto" style="font-size:12px;font-weight:800;margin-bottom:6px"></div>
+      <div id="resPecTesto" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:12px;white-space:pre-wrap;line-height:1.45"></div>
+      <div class="btn-row-2" style="margin-top:8px">
+        <button type="button" class="btn-full btn-green" onclick="copyPec()">📋 COPIA PEC</button>
+        <button type="button" class="btn-full btn-amber" onclick="downloadIcs()">📅 PROMEMORIA (.ICS)</button>
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <h3>💬 Chiedi chiarimenti sull'atto</h3>
+      <div class="chat-box" id="chatLog"></div>
+      <div class="chat-bar">
+        <input type="text" id="chatInput" placeholder="Es. Posso impugnare se ero assente?" onkeydown="if(event.key==='Enter')sendChat()">
+        <button type="button" onclick="sendChat()">Invia</button>
       </div>
     </div>
   </div>
 </div>
+
+<div class="modal-bg" id="archiveModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-card">
+    <div class="sec-head"><span>🗂️ ARCHIVIO ANALISI</span><small style="cursor:pointer;color:#dc2626" onclick="clearArchive()">Svuota tutto</small></div>
+    <div id="archiveList"></div>
+    <button type="button" class="btn-full btn-navy" style="margin-top:12px" onclick="closeModals()">Chiudi</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="apiModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-card">
+    <div class="sec-head"><span>🔑 IMPOSTAZIONI API KEY</span><small style="color:#16a34a">Locale</small></div>
+    <p style="font-size:12px;color:#64748b;margin:0 0 10px">Inserisci la chiave Google AI Studio salvata solo sul tuo dispositivo.</p>
+    <div class="chat-bar">
+      <input type="password" id="apiKeyField" placeholder="AIza...">
+      <button type="button" onclick="saveApiKeyField()">Salva</button>
+    </div>
+    <button type="button" class="btn-full btn-navy" style="margin-top:12px" onclick="closeModals()">Chiudi</button>
+  </div>
+</div>
+
 <script>
-  const GEMINI_BASE = new Array("https://generativelanguage", "googleapis", "com/v1beta/models/").join(".");
+  const GEMINI_BASE = ["https://generativelanguage", "googleapis", "com/v1beta/models/"].join(".");
   const RADAR_PIN = "2026";
   const DB_NAME = "radar_condominio_db";
   const ARCHIVE_KEY = "radar_condominio_archive_v1";
@@ -291,37 +374,25 @@
 
   let API_KEY = localStorage.getItem("radar_gemini_key") || "";
   document.getElementById("apiKeyField").value = API_KEY;
-  if (API_KEY) document.getElementById("apiSetupCard").style.display = "none";
 
+  function toggleApiModal() { document.getElementById("apiModal").style.display = "flex"; }
+  function closeModals() {
+    document.getElementById("archiveModal").style.display = "none";
+    document.getElementById("apiModal").style.display = "none";
+  }
   function saveApiKeyField() {
     const v = document.getElementById("apiKeyField").value.trim();
     localStorage.setItem("radar_gemini_key", v);
     API_KEY = v;
-    if (v) document.getElementById("apiSetupCard").style.display = "none";
+    closeModals();
     alert("API Key salvata sul dispositivo!");
   }
 
-  (function(){
-    const c = document.createElement("canvas"); c.width = 192; c.height = 192;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#0c1b3a"; ctx.fillRect(0, 0, 192, 192);
-    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(96, 96, 74, 0, Math.PI*2); ctx.stroke();
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(58, 46, 76, 102);
-    ctx.fillStyle = "#1d4ed8";
-    ctx.fillRect(72, 62, 16, 16); ctx.fillRect(104, 62, 16, 16);
-    ctx.fillRect(72, 88, 16, 16); ctx.fillRect(104, 88, 16, 16);
-    ctx.fillStyle = "#0c1b3a"; ctx.fillRect(86, 118, 20, 30);
-    ctx.fillStyle = "#4ade80"; ctx.beginPath(); ctx.arc(146, 46, 16, 0, Math.PI*2); ctx.fill();
-    const png = c.toDataURL("image/png");
-    document.querySelectorAll('link[rel*="icon"]').forEach(l => l.href = png);
-  })();
-
-  let docQueue = new Array();
-  let regFiles = new Array();
+  let docQueue = [];
+  let regFiles = [];
   let currentReport = null;
-  let chatHistory = new Array();
+  let chatHistory = [];
   let isObscured = false;
-  let activePageIdx = 0;
 
   if (sessionStorage.getItem("radar_cond_unlocked") === "1") {
     document.getElementById("pinGate").style.display = "none";
@@ -338,7 +409,7 @@
   function getTodayItalian() {
     return new Date().toLocaleDateString("it-IT", { weekday: "short", day: "2-digit", month: "long", year: "numeric" });
   }
-  document.getElementById("todayLabel").innerText = "Oggi: " + getTodayItalian();
+  document.getElementById("todayLabel").innerText = getTodayItalian();
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -357,9 +428,8 @@
     document.getElementById("useRegToggle").checked = s.enabled !== false;
     document.getElementById("regCustomNotes").value = s.notes || "";
     const db = await openDb();
-    const tx = db.transaction("regolamento", "readonly");
-    const req = tx.objectStore("regolamento").getAll();
-    req.onsuccess = () => { regFiles = req.result || new Array(); renderRegFiles(); };
+    const req = db.transaction("regolamento", "readonly").objectStore("regolamento").getAll();
+    req.onsuccess = () => { regFiles = req.result || []; renderRegFiles(); };
   }
 
   function saveRegSettings() {
@@ -412,7 +482,7 @@
     const box = document.getElementById("queueGrid");
     const btn = document.getElementById("analyzeBtn");
     if (!docQueue.length) {
-      box.innerHTML = `<div class="queue-empty">Nessuna pagina ancora inserita. Scatta una foto o carica un PDF.</div>`;
+      box.innerHTML = `<div class="queue-empty">Nessuna pagina inserita. Scatta una foto o carica un PDF.</div>`;
       btn.disabled = true; return;
     }
     btn.disabled = false;
@@ -429,61 +499,76 @@
   }
 
   function showView(id) {
-    new Array("homeView", "loadingView", "dashView").forEach(v => document.getElementById(v).style.display = (v === id) ? "block" : "none");
+    ["homeView", "loadingView", "dashView"].forEach(v => document.getElementById(v).style.display = (v === id) ? "block" : "none");
     window.scrollTo(0, 0);
   }
 
   function renderDocViewer(pages) {
     const card = document.getElementById("docViewerCard");
     const tabs = document.getElementById("docPageTabs");
-    const wrap = document.getElementById("docPreviewWrap");
     if (!pages || !pages.length) { card.style.display = "none"; return; }
     card.style.display = "block";
-    activePageIdx = 0;
-    tabs.innerHTML = pages.length > 1 ? pages.map((p, idx) => `<button type="button" class="page-tab ${idx === 0 ? 'active' : ''}" onclick="selectDocPage(${idx})">Pag. ${idx + 1}</button>`).join("") : "";
+    tabs.innerHTML = pages.length > 1 ? pages.map((_, idx) => `<button type="button" class="page-tab" onclick="selectDocPage(${idx})">Pag. ${idx + 1}</button>`).join("") : "";
     showDocPage(pages, 0);
   }
 
   function selectDocPage(idx) {
-    activePageIdx = idx;
-    document.querySelectorAll(".page-tab").forEach((b, i) => b.classList.toggle("active", i === idx));
     const pages = (currentReport && currentReport.pages) ? currentReport.pages : docQueue;
     showDocPage(pages, idx);
   }
 
   function showDocPage(pages, idx) {
     const wrap = document.getElementById("docPreviewWrap");
-    const item = pages.at(idx);
+    const item = pages[idx];
     if (!item) return;
-    const cls = isObscured ? "doc-obscured" : "";
-    if (item.mimeType.includes("pdf")) {
-      wrap.innerHTML = `<iframe class="${cls}" src="data:application/pdf;base64,${item.data}"></iframe>`;
-    } else {
-      wrap.innerHTML = `<img class="${cls}" src="data:${item.mimeType};base64,${item.data}" alt="Documento">`;
-    }
+    wrap.innerHTML = item.mimeType.includes("pdf")
+      ? `<iframe src="data:application/pdf;base64,${item.data}"></iframe>`
+      : `<img src="data:${item.mimeType};base64,${item.data}" alt="Documento">`;
   }
 
   function toggleObscure() {
     isObscured = !isObscured;
     const btn = document.getElementById("blurToggleBtn");
+    const wrap = document.getElementById("docPreviewWrap");
     btn.classList.toggle("active", isObscured);
     btn.innerText = isObscured ? "👁️ Mostra documento" : "🙈 Oscura dati";
-    const el = document.querySelector("#docPreviewWrap img, #docPreviewWrap iframe");
-    if (el) el.classList.toggle("doc-obscured", isObscured);
+    let shield = document.getElementById("obscureShield");
+    if (isObscured) {
+      if (!shield) {
+        shield = document.createElement("div");
+        shield.id = "obscureShield";
+        shield.style.cssText = "position:absolute;inset:0;z-index:30;background:rgba(12,27,58,.94);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900;letter-spacing:.08em";
+        shield.innerText = "🔒 DATI SENSIBILI OSCURATI";
+        wrap.appendChild(shield);
+      }
+    } else if (shield) {
+      shield.remove();
+    }
   }
-    // === PARTE 5A: ANALISI GEMINI E VERIFICA GIURIDICA ===
+
+  function resetToHome() {
+    docQueue = [];
+    currentReport = null;
+    chatHistory = [];
+    isObscured = false;
+    const shield = document.getElementById("obscureShield");
+    if (shield) shield.remove();
+    renderQueue();
+    showView("homeView");
+  }
+  // === BLOCCO 4: ANALISI GEMINI E VERIFICA GIURIDICA ===
 
   function showErr(msg) {
     const b = document.getElementById("errBox");
-    if (!b) { alert(msg); return; }
+    if (!b) return;
     b.innerText = msg;
     b.style.display = msg ? "block" : "none";
   }
 
-    async function callGemini(parts, useJson = false, useSearch = false) {
+  async function callGemini(parts, useJson = false, useSearch = false) {
     if (!API_KEY) {
-      document.getElementById("apiSetupCard").style.display = "block";
-      throw new Error("Inserisci prima la tua Gemini API Key.");
+      document.getElementById("apiModal").style.display = "flex";
+      throw new Error("Inserisci prima la tua Gemini API Key nelle impostazioni (⚙️).");
     }
     const models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
     let lastErr = "Errore nella chiamata a Gemini.";
@@ -511,8 +596,6 @@
     throw new Error(lastErr);
   }
 
-      
-
   async function startAnalysis() {
     if (!docQueue.length) return;
     showErr("");
@@ -530,6 +613,10 @@ Restituisci ESCLUSIVAMENTE un oggetto JSON valido con questa esatta struttura:
   "livello": "CRITICO | ATTENZIONE | REGOLARE",
   "titolo": "Titolo chiaro dell'atto (es. Verbale Assemblea Ordinaria del 15/10/2026)",
   "sintesi": "Sintesi esecutiva chiara in 3-4 righe con importi chiave, esito del controllo e consigli immediati.",
+  "kpiCriticita": "Numero vizi/anomalie rilevate (es. '3 vizi' o '0 vizi')",
+  "kpiImporto": "Importo principale o saldo rilevato (es. '€ 1.450,00' o 'Non ind.')",
+  "kpiScadenza": "Termine principale o residuo (es. '30 giorni' o '24/11/2026')",
+  "kpiNorma": "Articolo chiave (es. 'Art. 1136 c.c.' o 'Art. 66 disp. att.')",
   "anomalie": ["Elenco dettagliato di vizi, errori di calcolo, quorum mancanti o spese non dovute"],
   "regolamento": ["Confronto puntuale con il Regolamento Condominiale e tabelle millesimali (o indicazione se non allegato)"],
   "legge": ["Riferimenti precisi agli articoli del Codice Civile, Disp. Att. c.c. e orientamenti della Cassazione applicabili"],
@@ -609,7 +696,7 @@ Fornisci un riscontro sintetico, aggiornato e autorevole con gli estremi delle s
       btn.innerText = "⚖️ AGGIORNA VERIFICA GIURIDICA";
     }
   }
-  // === PARTE 5B: DASHBOARD, PEC, .ICS, CHAT E ARCHIVIO ===
+  // === BLOCCO 5: DASHBOARD, KPI, PEC, .ICS, CHAT E ARCHIVIO ===
 
   function renderList(id, arr, fallback) {
     const el = document.getElementById(id);
@@ -630,6 +717,12 @@ Fornisci un riscontro sintetico, aggiornato e autorevole con gli estremi delle s
 
     document.getElementById("resTitolo").innerText = d.titolo || "Documento Condominiale";
     document.getElementById("resSintesi").innerText = d.sintesi || "";
+
+    const anomCount = (d.anomalie && d.anomalie.length) ? d.anomalie.length : 0;
+    document.getElementById("kpiCrit").innerText = d.kpiCriticita || (anomCount + (anomCount === 1 ? " vizio" : " vizi"));
+    document.getElementById("kpiImp").innerText = d.kpiImporto || "N.D.";
+    document.getElementById("kpiScad").innerText = d.kpiScadenza || "30 giorni";
+    document.getElementById("kpiNorm").innerText = d.kpiNorma || "Art. 1136 c.c.";
 
     renderList("resAnomalie", d.anomalie, "Nessuna anomalia o vizio evidente rilevato.");
     renderList("resRegolamento", d.regolamento, "Nessun contrasto rilevato (carica il Regolamento in Home per un confronto puntuale).");
@@ -734,14 +827,15 @@ Domanda: ${q}`;
   }
 
   function renderArchive() {
-    const box = document.getElementById("archiveBox");
     const listEl = document.getElementById("archiveList");
+    const countEl = document.getElementById("archCount");
     const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
+    if (countEl) countEl.innerText = list.length;
+    if (!listEl) return;
     if (!list.length) {
-      box.style.display = "none";
+      listEl.innerHTML = `<div style="font-size:12px;color:#64748b;text-align:center;padding:16px">Nessuna analisi salvata in archivio.</div>`;
       return;
     }
-    box.style.display = "block";
     listEl.innerHTML = list.map(item => {
       const liv = (item.data?.livello || "ATTENZIONE").toUpperCase();
       const pillCls = liv === "CRITICO" ? "p-red" : liv === "REGOLARE" ? "p-grn" : "p-amb";
@@ -752,10 +846,16 @@ Domanda: ${q}`;
     }).join("");
   }
 
+  function openArchiveModal() {
+    renderArchive();
+    document.getElementById("archiveModal").style.display = "flex";
+  }
+
   function openArchived(id) {
     const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
     const found = list.find(x => x.id === id);
     if (!found) return;
+    closeModals();
     currentReport = found;
     chatHistory = [];
     renderDashboard(found);
@@ -782,3 +882,5 @@ Domanda: ${q}`;
 </script>
 </body>
 </html>
+
+
