@@ -180,7 +180,7 @@
       <div id="archiveList"></div>
     </section>
 
-    <section class="capture-box" style="padding:14px 18px">
+    <section class="capture-box" id="apiSetupCard" style="padding:14px 18px">
       <div class="examples-heading" style="margin-bottom:8px"><span>🔑 CHIAVE API GOOGLE AI STUDIO</span><small id="apiStatusLabel" style="color:#16a34a">Salvataggio locale</small></div>
       <div class="chat-bar">
         <input type="password" id="apiKeyField" placeholder="Incolla qui la tua API Key (AIza...)">
@@ -235,7 +235,7 @@
   </div>
 </div>
 <script>
-  const GEMINI_BASE = "https://generativelanguage." + "https://googleapis.com";
+  const GEMINI_BASE = ["https://generativelanguage", "googleapis", "com/v1beta/models/"].join(".");
   const RADAR_PIN = "2026";
   const DB_NAME = "radar_condominio_db";
   const ARCHIVE_KEY = "radar_condominio_archive_v1";
@@ -243,15 +243,30 @@
 
   let API_KEY = localStorage.getItem("radar_gemini_key") || "";
   document.getElementById("apiKeyField").value = API_KEY;
-  if (API_KEY) document.getElementById("apiStatusLabel").innerText = "✓ Salvata sul dispositivo";
+  if (API_KEY) document.getElementById("apiSetupCard").style.display = "none";
 
   function saveApiKeyField() {
     const v = document.getElementById("apiKeyField").value.trim();
     localStorage.setItem("radar_gemini_key", v);
     API_KEY = v;
     document.getElementById("apiStatusLabel").innerText = v ? "✓ Salvata sul dispositivo" : "Vuota";
+    if (v) document.getElementById("apiSetupCard").style.display = "none";
     alert("API Key salvata sul dispositivo!");
   }
+  (function(){
+    const c = document.createElement("canvas"); c.width = 192; c.height = 192;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#0c1b3a"; ctx.fillRect(0, 0, 192, 192);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(96, 96, 74, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(58, 46, 76, 102);
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(72, 62, 16, 16); ctx.fillRect(104, 62, 16, 16);
+    ctx.fillRect(72, 88, 16, 16); ctx.fillRect(104, 88, 16, 16);
+    ctx.fillStyle = "#0c1b3a"; ctx.fillRect(86, 118, 20, 30);
+    ctx.fillStyle = "#4ade80"; ctx.beginPath(); ctx.arc(146, 46, 16, 0, Math.PI*2); ctx.fill();
+    const png = c.toDataURL("image/png");
+    document.querySelectorAll('link[rel*="icon"]').forEach(l => l.href = png);
+  })();
 
   let docQueue = [];
   let regFiles = [];
