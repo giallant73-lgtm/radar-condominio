@@ -666,11 +666,15 @@ async function getAvailableGeminiModels(apiKey) {
       const valid = j.models
         .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
         .map(m => m.name.replace("models/", ""))
-        .filter(n => n.includes("flash") && !n.includes("image") && !n.includes("audio") && !n.includes("tts"));
-      if (valid.length > 0) return valid.reverse();
+        .filter(n => n.includes("flash") && !n.includes("image") && !n.includes("audio") && !n.includes("tts") && !n.includes("thinking"));
+      const lite = valid.filter(n => n.includes("lite")).reverse();
+      const standard = valid.filter(n => !n.includes("lite")).reverse();
+      const ordered = [...lite, ...standard];
+      if (ordered.length > 0) return ordered.slice(0, 3);
     }
   } catch (e) {}
   return ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash"];
+}
 }
 
 async function startAnalysis() {
