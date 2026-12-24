@@ -109,6 +109,17 @@
   @media(max-width:760px) { .dashboard-mode .dash-view { grid-template-columns: 1fr; } .dashboard-mode #sec-risks, .dashboard-mode #sec-reg, .dashboard-mode #sec-laws, .dashboard-mode #sec-dates { grid-column: 1; } }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style id="radar-v17-modern">
+  body { background: radial-gradient(circle at 12% 10%, #d1fae5 0%, transparent 34%), radial-gradient(circle at 88% 8%, #fef3c7 0%, transparent 32%), #f3f7f6; color: #0f172a; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px 14px 44px; }
+  .container { max-width: 680px; border-radius: 30px; padding: 26px 24px 30px; box-shadow: 0 24px 60px rgba(6, 40, 37, 0.08); }
+  .top-bar { padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; }
+  .badge-version { background: #d1fae5; color: #065f46; font-size: 11px; letter-spacing: .04em; padding: 6px 12px; }
+  .icon-btn { background: #fff; border: 1px solid #cbd5e1; color: #062825; border-radius: 999px; height: 36px; padding: 0 13px; box-shadow: 0 2px 6px rgba(15, 23, 42, .04); }
+  .dashboard-mode #sec-summary, .dashboard-mode #sec-chat, .radar-overview, .dash-quicknav { grid-column: 1 / -1; }
+  .dashboard-mode #sec-risks, .dashboard-mode #sec-reg, .dashboard-mode #sec-laws, .dashboard-mode #sec-dates, .dashboard-mode #sec-gdpr, .dashboard-mode #sec-pec { grid-column: span 6; }
+  .dashboard-mode > .btn-secondary { grid-column: 1 / -1; max-width: 340px; justify-self: center; }
+  @media(max-width:760px) { .dashboard-mode #sec-gdpr, .dashboard-mode #sec-pec { grid-column: 1; } }
+</style>
 
 </head>
 <body>
@@ -659,8 +670,9 @@ async function clearQueue() {
   setStatus("Coda svuotata.");
 }
 async function getAvailableGeminiModels(apiKey) {
-  return ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  return ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
 }
+
 
 
 async function startAnalysis() {
@@ -930,7 +942,7 @@ CONTESTO DELL'ATTO ANALIZZATO:
 REGOLE TASSATIVE:
 1. Rispondi ESCLUSIVAMENTE a quesiti giuridico-contabili relativi a questo atto condominiale, ai quorum, al riparto spese, al Regolamento o alla redazione di diffide/istanze PEC all'Amministratore.
 2. Se l'utente fa domande estranee all'atto condominiale esaminato, declina formalmente: "⚠️ Il quesito esula dall'atto condominiale acquisito. L'assistenza è riservata esclusivamente all'analisi di legittimità, ai conteggi e alle istanze relative a questo documento."
-3. Se l'utente chiede di redigere o modificare qualsiasi atto (Diffida, Mediazione ex D.Lgs. 28/2010, Accesso Giustificativi ex art. 1130-bis c.c. o Convocazione Assemblea ex art. 66 disp. att. c.c.), imposta "aggiorna_pec": true e formatta "nuovo_testo_pec" usando OBBLIGATORIAMENTE questo schema con doppi a capo (\n\n) tra ogni sezione:\n"Spett.le Amministratore del Condominio [Nome Condominio]\n[Indirizzo / PEC]\n\nOggetto: [Oggetto dell'atto]\n\nIl/La sottoscritto/a [Nome e Cognome], in qualità di condomino/a dell'unità immobiliare sita in [Scala/Interno], premesso che:\n\n- [Punto 1: esposizione sintetica del fatto o vizio rilevato]\n\n- [Punto 2: norma violata del Codice Civile o del Regolamento]\n\nTutto ciò premesso, FORMALMENTE [DIFFIDA / RICHIEDE / INTIMA]\n\n[Richiesta specifica e termine perentorio in giorni]\n\nLuogo e data: [Luogo], [Data]\n\nFirma\n[Nome e Cognome]\n[Recapiti / PEC]"\nScrivi in "risposta" solo una breve conferma.
+3. Se l'utente chiede di redigere o modificare qualsiasi atto (Diffida, Mediazione ex D.Lgs. 28/2010, Accesso Giustificativi ex art. 1130-bis c.c. o Convocazione Assemblea ex art. 66 disp. att. c.c.), imposta "aggiorna_pec": true e formatta "nuovo_testo_pec" usando OBBLIGATORIAMENTE questo schema con doppi a capo (\\n\\n) tra ogni sezione: "Spett.le Amministratore del Condominio [Nome Condominio]\\n[Indirizzo / PEC]\\n\\nOggetto: [Oggetto dell'atto]\\n\\nIl/La sottoscritto/a [Nome e Cognome], in qualità di condomino/a dell'unità immobiliare sita in [Scala/Interno], premesso che:\\n\\n- [Punto 1: esposizione sintetica del fatto o vizio rilevato]\\n\\n- [Punto 2: norma violata del Codice Civile o del Regolamento]\\n\\nTutto ciò premesso, FORMALMENTE [DIFFIDA / RICHIEDE / INTIMA]\\n\\n[Richiesta specifica e termine perentorio in giorni]\\n\\nLuogo e data: [Luogo], [Data]\\n\\nFirma\\n[Nome e Cognome]\\n[Recapiti / PEC]". Scrivi in "risposta" solo una breve conferma.
 4. Restituisci esclusivamente JSON valido: { "risposta": "testo", "aggiorna_pec": boolean, "nuovo_oggetto_pec": "oggetto", "nuovo_testo_pec": "testo completo" }`;
 
   const chatSchema = {
