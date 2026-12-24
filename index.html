@@ -382,7 +382,7 @@ function showError(msg) { const el = document.getElementById("errorMsg"); el.inn
 function hideError() { document.getElementById("errorMsg").style.display = "none"; }
 
 const RADAR_DB_NAME = "radar_condominio_db";
-const RADAR_DB_VERSION = 1;
+const RADAR_DB_VERSION = 2;
 let radarDbPromise = null;
 let radarPendingKeys = new Set();
 let radarPendingWaiters = [];
@@ -658,6 +658,20 @@ async function clearQueue() {
   renderQueue();
   setStatus("Coda svuotata.");
 }
+async function getAvailableGeminiModels(apiKey) {
+  try {
+    const r = await fetch("https://generativelanguage.googleapis" + ".com/v1beta/models?key=" + encodeURIComponent(apiKey));
+    const j = await r.json();
+    if (j && Array.isArray(j.models)) {
+      const valid = j.models
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => m.name.replace("models/", ""))
+        .filter(n => n.includes("flash") && !n.includes("image") && !n.includes("audio") && !n.includes("tts"));
+      if (valid.length > 0) return valid.reverse();
+    }
+  } catch (e) {}
+  return ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash"];
+}
 
 async function startAnalysis() {
   hideError();
@@ -697,7 +711,7 @@ async function startAnalysis() {
       generationConfig: { responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, temperature: 0.2 }
     };
 
-    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash"];
+    const models = await getAvailableGeminiModels(apiKey);
 
     let resultJson = null;
     let lastErr = "";
@@ -941,7 +955,7 @@ REGOLE TASSATIVE:
   };
 
   try {
-    const chatModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash"];
+    const chatModels = await getAvailableGeminiModels(apiKey);
 
     let res = null, d = null, chatLastErr = "";
     for (const model of chatModels) {
